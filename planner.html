@@ -81,6 +81,7 @@
       <section class="panel printer-fit" id="printer-fit-panel" hidden>
         <div class="panel-heading"><h3 data-i18n="printerFitTitle">Impressora 3D</h3><small class="premium-badge">PREMIUM</small></div>
         <p class="hint" data-i18n="printerFitHint">Escolha seu modelo para sugerir os conjuntos que cabem na área de impressão.</p>
+        <label class="printer-label"><span data-i18n="printerBrand">Marca</span><select id="printer-brand" onchange="renderPrinterModels(true)"></select></label>
         <label class="printer-label"><span data-i18n="printerModel">Modelo da impressora</span><select id="printer-model" onchange="updatePrinterProfile(true)"></select></label>
         <label class="printer-label" id="printer-name-field" hidden><span data-i18n="printerName">Nome do modelo</span><input id="printer-name" type="text" maxlength="80" autocomplete="off" onchange="updatePrinterProfile(true)"></label>
         <div class="printer-dims"><label><span data-i18n="printAreaX">Área X (mm)</span><input id="printer-x" type="number" min="80" max="1000" step="1" onchange="updatePrinterProfile(true)"></label><label><span data-i18n="printAreaY">Área Y (mm)</span><input id="printer-y" type="number" min="80" max="1000" step="1" onchange="updatePrinterProfile(true)"></label></div>
@@ -223,6 +224,7 @@
   </main>
 </div>
 <script src="assets/model-print-estimates.js"></script>
+<script src="assets/printer-profiles.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════════
 // i18n
@@ -247,7 +249,7 @@ const I18N = {
     listHint:'A lista agrupa as peças por arquivo 3MF e indica a placa de cada uma. Passe o mouse sobre uma peça para localizá-la no desenho.',
     subtitle:'Modelo original de Hao no MakerWorld',homeLink:'Início',boardSize:'Tamanho do painel',variant:'Conjunto de módulos',
     varHints:['Módulos de até 160 mm (4 × 4 células).','Módulos de até 240 mm (6 × 6 células).','Módulos de até 320 mm (8 × 8 células).','Mistura arquivos Mini, Standard e XL, distribuindo os módulos em tamanhos mais equilibrados.'],
-    mixedLabel:'Misto', mixedModeHint:n=>`Modo Misto Premium · módulos de até ${n} mm, limitados aos conjuntos selecionados e à área útil da impressora.`, printerFitTitle:'Sua impressora', printerFitHint:'Escolha o modelo para ver quais conjuntos cabem na área útil de impressão. A sugestão reserva 5 mm em cada lado.', printerModel:'Modelo da impressora', printerName:'Nome do modelo', printAreaX:'Área X (mm)', printAreaY:'Área Y (mm)', mixedSetHelp:'Marque quais conjuntos quer usar. A impressora precisa ter área para cada tamanho marcado; arquivos menores necessários são incluídos automaticamente.', printerCustom:'Outro modelo (informar área)', printerFitNone:'Nenhum conjunto completo cabe nessa área. Confira as medidas úteis ou informe uma área maior.', printerFitSuggestion:n=>`Compatível: ${n}. A sugestão usa o maior conjunto que cabe com segurança.`, tierMini:'Mini · até 160 mm', tierStandard:'Standard · até 240 mm', tierXl:'XL · até 320 mm', tierNoFit:'não cabe na área cadastrada', tierFit:'compatível com a área cadastrada', mixedPremium:'O modo Misto e a recomendação por impressora fazem parte do Premium.',
+    mixedLabel:'Misto', mixedModeHint:n=>`Modo Misto Premium · módulos de até ${n} mm, limitados aos conjuntos selecionados e à área útil da impressora.`, printerFitTitle:'Sua impressora', printerFitHint:'A \u00e1rea X x Y usa os dados do fabricante. A sugest\u00e3o reserva 5 mm em cada lado; confira a configura\u00e7\u00e3o da impressora no fatiador.', printerBrand:'Marca', printerOtherBrand:'Outra', printerModel:'Modelo da impressora', printerName:'Nome do modelo', printAreaX:'Área X (mm)', printAreaY:'Área Y (mm)', mixedSetHelp:'Marque quais conjuntos quer usar. A impressora precisa ter área para cada tamanho marcado; arquivos menores necessários são incluídos automaticamente.', printerCustom:'Outro modelo (informar área)', printerFitNone:'Nenhum conjunto completo cabe nessa área. Confira as medidas úteis ou informe uma área maior.', printerFitSuggestion:n=>`Compatível: ${n}. A sugestão usa o maior conjunto que cabe com segurança.`, tierMini:'Mini · até 160 mm', tierStandard:'Standard · até 240 mm', tierXl:'XL · até 320 mm', tierNoFit:'não cabe na área cadastrada', tierFit:'compatível com a área cadastrada', mixedPremium:'O modo Misto e a recomendação por impressora fazem parte do Premium.',
     width:'Largura',height:'Altura',mountDensity:'Densidade de fixação',span:'Espaçamento',dense:'Mais densa',sparse:'Mais espaçada',
     vertHint:'Na vertical, use pontos mais próximos para evitar que o painel ceda.',total:'Resumo',allParts:'Peças no total',modules:'Módulos',connectors:'Conectores',brackets:'Peças de fixação',mountPts:'pontos de fixação',
     printList:'Lista de impressão',tabBoard:'Layout do painel',tabMount:'Fixação na parede',tabCat:'Catálogo de peças',frontView:'Vista frontal',rearView:'Vista traseira',
@@ -280,7 +282,7 @@ const I18N = {
     subtitle:'Original model by Hao on MakerWorld',homeLink:'Home', boardSize:'Board size',
     variant:'Module set',
     varHints:['Modules up to 160 mm (4 × 4 cells).','Modules up to 240 mm (6 × 6 cells).','Modules up to 320 mm (8 × 8 cells).','Mixes Mini, Standard and XL files, splitting the layout into more balanced module sizes.'],
-    mixedLabel:'Mixed', mixedModeHint:n=>`Premium Mixed mode · modules up to ${n} mm, limited by selected sets and the printer's usable build area.`, printerFitTitle:'Your 3D printer', printerFitHint:'Choose your model to see which sets fit its usable build area. Suggestions leave 5 mm clearance on every side.', printerModel:'Printer model', printerName:'Model name', printAreaX:'X area (mm)', printAreaY:'Y area (mm)', mixedSetHelp:'Select the sets you want to use. Your printer needs enough area for each checked size; required smaller files are included automatically.', printerCustom:'Other model (enter build area)', printerFitNone:'No complete set fits this area. Check the usable dimensions or enter a larger area.', printerFitSuggestion:n=>`Compatible: ${n}. The suggestion uses the largest set that safely fits.`, tierMini:'Mini · up to 160 mm', tierStandard:'Standard · up to 240 mm', tierXl:'XL · up to 320 mm', tierNoFit:'does not fit the saved area', tierFit:'fits the saved area', mixedPremium:'Mixed mode and printer recommendations are Premium features.',
+    mixedLabel:'Mixed', mixedModeHint:n=>`Premium Mixed mode · modules up to ${n} mm, limited by selected sets and the printer's usable build area.`, printerFitTitle:'Your 3D printer', printerFitHint:'X x Y area is prefilled from manufacturer specifications. Suggestions leave 5 mm clearance on every side; confirm your printer configuration in the slicer.', printerBrand:'Brand', printerOtherBrand:'Other', printerModel:'Printer model', printerName:'Model name', printAreaX:'X area (mm)', printAreaY:'Y area (mm)', mixedSetHelp:'Select the sets you want to use. Your printer needs enough area for each checked size; required smaller files are included automatically.', printerCustom:'Other model (enter build area)', printerFitNone:'No complete set fits this area. Check the usable dimensions or enter a larger area.', printerFitSuggestion:n=>`Compatible: ${n}. The suggestion uses the largest set that safely fits.`, tierMini:'Mini · up to 160 mm', tierStandard:'Standard · up to 240 mm', tierXl:'XL · up to 320 mm', tierNoFit:'does not fit the saved area', tierFit:'fits the saved area', mixedPremium:'Mixed mode and printer recommendations are Premium features.',
     width:'Width', height:'Height', mountDensity:'Mount density',
     span:'Span', dense:'Dense', sparse:'Sparse',
     vertHint:'Use closer spacing vertically to help prevent sagging.',
@@ -526,15 +528,7 @@ const VARIANTS = {
 };
 
 // Áreas úteis publicadas pelos fabricantes; confira o perfil da máquina antes de imprimir.
-const PRINTER_MODELS = [
-  {id:'a1mini',name:'Bambu Lab A1 mini',x:180,y:180},
-  {id:'ender3v3se',name:'Creality Ender-3 V3 SE',x:220,y:220},
-  {id:'k1',name:'Creality K1',x:220,y:220},
-  {id:'a1',name:'Bambu Lab A1',x:256,y:256},
-  {id:'p1s',name:'Bambu Lab P1S',x:256,y:256},
-  {id:'k1max',name:'Creality K1 Max',x:300,y:300},
-  {id:'custom',name:'custom'}
-];
+const PRINTER_MODELS = window.SKADIS_PRINTER_MODELS;
 const TIER_INFO = [
   {id:'mini',size:160,label:'tierMini',file:MINI_FILE,max:4},
   {id:'standard',size:240,label:'tierStandard',file:STD_FILE,max:6},
@@ -551,15 +545,33 @@ function printerArea() {
   return {x:Number(document.getElementById('printer-x')?.value)||0,y:Number(document.getElementById('printer-y')?.value)||0};
 }
 function renderPrinterProfile() {
-  const select=document.getElementById('printer-model'), old=savedPrinter();
-  if (!select || select.options.length) return;
-  select.innerHTML=PRINTER_MODELS.map(model=>`<option value="${model.id}">${model.id==='custom'?t('printerCustom'):model.name}</option>`).join('');
+  const brandSelect=document.getElementById('printer-brand'), select=document.getElementById('printer-model'), old=savedPrinter();
+  if (!select || !brandSelect) return;
+  const brands=[...new Set(PRINTER_MODELS.map(model=>model.brand))];
+  brandSelect.innerHTML=brands.map(brand=>`<option value="${brand}">${brand==='Outro'?t('printerOtherBrand'):brand}</option>`).join('');
   const model=PRINTER_MODELS.find(item=>item.id===old.model)||PRINTER_MODELS[0];
+  brandSelect.value=model.brand;
+  renderPrinterModels(false);
   select.value=model.id;
   document.getElementById('printer-name').value=old.name||'';
   document.getElementById('printer-x').value=old.x||model.x;
   document.getElementById('printer-y').value=old.y||model.y;
   updatePrinterProfile(!old.model);
+}
+function renderPrinterModels(suggest=true) {
+  const brand=document.getElementById('printer-brand')?.value;
+  const select=document.getElementById('printer-model');
+  if (!select) return;
+  const models=PRINTER_MODELS.filter(model=>model.brand===brand);
+  const previous=select.value;
+  select.innerHTML=models.map(model=>`<option value="${model.id}">${model.id==='custom'?t('printerCustom'):`${model.name} (${model.x} x ${model.y} mm)`}</option>`).join('');
+  select.value=models.some(model=>model.id===previous)?previous:models[0]?.id||'custom';
+  if(suggest && select.value==='custom' && previous!=='custom') {
+    document.getElementById('printer-name').value='';
+    document.getElementById('printer-x').value='';
+    document.getElementById('printer-y').value='';
+  }
+  updatePrinterProfile(suggest);
 }
 function updatePrinterProfile(suggest=false) {
   const model=PRINTER_MODELS.find(item=>item.id===document.getElementById('printer-model')?.value)||PRINTER_MODELS.at(-1);
