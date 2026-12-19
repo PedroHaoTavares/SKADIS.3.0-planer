@@ -1,17 +1,72 @@
 <!doctype html>
 <html lang="pt-BR" data-theme="light">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><title>Projetos · SKÅDIS</title>
-  <link rel="stylesheet" href="assets/planner.css"><link rel="stylesheet" href="assets/account.css"><link rel="stylesheet" href="assets/projects.css">
-  <script defer src="assets/supabase-config.js"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script><script defer src="assets/projects.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Projetos · SKÅDIS</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/planner.css">
+  <link rel="stylesheet" href="assets/projects.css">
+  <script defer src="assets/supabase-config.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+  <script defer src="assets/projects.js"></script>
 </head>
-<body><main class="projects-app">
-  <header class="projects-header"><a class="brand" href="planner.html"><img src="assets/favicon.svg" width="34" height="34" alt><span>SKÅDIS</span><sup>3.0</sup></a><a class="home-link" href="planner.html">← Planejador</a><span class="premium-badge">PREMIUM</span></header>
-  <section class="projects-intro"><p class="eyebrow">OFICINA</p><h1>Projetos e estoque</h1><p>Cadastre as peças que já tem. Cada projeto usa o mesmo estoque, mesmo quando você alterna entre Standard, XL e Misto.</p></section>
-  <section id="projects-gate" class="project-card" hidden><h2>Acesso Premium</h2><p>Entre com sua conta Premium para sincronizar estoque e projetos.</p><form id="project-login"><label>E-mail<input name="email" type="email" required maxlength="254" autocomplete="email"></label><button class="account-primary">Enviar link de acesso</button></form><p id="project-message" aria-live="polite"></p></section>
-  <div id="projects-content" hidden>
-    <section class="project-card"><div class="section-heading"><div><p class="eyebrow">PEÇAS DISPONÍVEIS</p><h2>Meu estoque</h2></div><button id="save-stock" class="account-primary">Salvar quantidades</button></div><p class="muted">Cadastre suas peças mesmo antes de criar um projeto. Os mesmos tipos servem aos conjuntos Mini, Standard, XL e Misto.</p><form id="add-inventory" class="add-inventory"><label for="inventory-catalog">Peça<select id="inventory-catalog"></select></label><button class="account-secondary" type="submit">Adicionar peça</button></form><div id="inventory-list"></div><p id="inventory-message" aria-live="polite"></p></section>
-    <section class="project-card"><div class="section-heading"><div><p class="eyebrow">PLANEJAMENTO</p><h2>Meus projetos</h2></div><a class="account-primary" href="planner.html">Planejar impressão</a></div><div id="project-list"></div></section>
-  </div>
-</main></body></html>
+<body>
+  <header class="workspace-header">
+    <a class="brand" href="index.html" aria-label="SKÅDIS 3.0">
+      <img src="assets/favicon.svg" width="34" height="34" alt="">
+      <span>SKÅDIS</span><sup>3.0</sup>
+    </a>
+    <nav class="workspace-nav" aria-label="Navegação principal" data-label="navigation">
+      <a href="planner.html" data-copy="planner">Planejador</a>
+      <a href="projects.html" data-copy="projects" aria-current="page">Projetos</a>
+      <a href="stock.html" data-copy="stock">Estoque</a>
+    </nav>
+  </header>
+  <main class="workspace-main" data-workspace="projects">
+    <div class="workspace-intro">
+      <div>
+        <h1 data-copy="projects">Projetos</h1>
+        <p data-copy="projectIntro">Veja as peças de cada painel, o que seu estoque cobre e o que falta imprimir.</p>
+      </div>
+      <a class="workspace-action is-primary" href="planner.html" data-copy="planPanel">Planejar painel</a>
+    </div>
+    <section class="workspace-card workspace-gate" id="workspace-gate" aria-labelledby="gate-title">
+      <h2 id="gate-title" data-copy="loadingTitle">Carregando sua conta</h2>
+      <p id="gate-description" role="status"></p>
+      <form id="workspace-login" hidden>
+        <label>
+          <span data-copy="email">E-mail</span>
+          <input type="email" name="email" autocomplete="email" maxlength="254" required>
+        </label>
+        <button class="workspace-action is-primary" type="submit" data-copy="sendLink">Enviar link de acesso</button>
+      </form>
+      <a class="workspace-action" id="gate-account" href="planner.html" data-copy="accountLink" hidden>Abrir o planejador</a>
+      <button class="workspace-action" id="gate-retry" type="button" data-copy="retry" hidden>Tentar novamente</button>
+    </section>
+    <section id="workspace-content" aria-label="Meus projetos" data-label="myProjects" hidden>
+      <div class="workspace-controls">
+        <div class="workspace-filters" role="group" aria-label="Filtrar projetos" data-label="filterProjects">
+          <button type="button" data-project-filter="all" aria-pressed="true" data-copy="allProjects">Todos</button>
+          <button type="button" data-project-filter="planned" aria-pressed="false" data-copy="planned">Planejados</button>
+          <button type="button" data-project-filter="completed" aria-pressed="false" data-copy="completed">Concluídos</button>
+        </div>
+        <a class="workspace-action" href="stock.html" data-copy="manageStock">Gerenciar estoque</a>
+      </div>
+      <p class="workspace-feedback" id="workspace-feedback" role="status"></p>
+      <div class="workspace-projects" id="project-list"></div>
+    </section>
+  </main>
+  <dialog class="workspace-dialog" id="confirm-project" aria-labelledby="confirm-title" aria-describedby="confirm-description">
+    <form id="complete-project">
+      <h2 id="confirm-title" data-copy="finishProject">Concluir projeto</h2>
+      <p id="confirm-description"></p>
+      <p class="workspace-feedback" id="confirm-feedback" role="status"></p>
+      <div class="workspace-dialog-actions">
+        <button class="workspace-action" id="cancel-complete" type="button" data-copy="cancel" autofocus>Cancelar</button>
+        <button class="workspace-action is-primary" type="submit" data-copy="deductStock">Concluir e baixar estoque</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

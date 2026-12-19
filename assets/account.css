@@ -25,4 +25,7 @@
 .account-plan span { flex:1; }
 .account-plan button { padding:6px 8px; font-size:12px; }
 #account-logout { margin-top:16px; }
+.account-dialog .account-workspace { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
+.account-dialog .account-workspace a { display:inline-flex; align-items:center; min-height:40px; padding:7px 13px; border:1px solid #cacec3; border-radius:8px; color:#1e211f; background:#f4f4ef; font:650 14px system-ui,sans-serif; text-decoration:none; }
+.account-dialog .account-workspace a:hover { background:#ebede6; }
 @media(max-width:520px) { .account-open { min-width:34px; padding-inline:7px; font-size:12px; } .account-dialog { padding:22px; border-radius:16px; } .account-top { font-size:22px; } .account-lead,.account-premium p,.account-empty { font-size:15px; } }

@@ -2,7 +2,7 @@
 (() => {
   'use strict';
 
-  const catalogs = [...document.querySelectorAll('#catc, #print-progress, #mount-hover, #board-hover')];
+  const catalogs = [...document.querySelectorAll('#catc, #print-progress, #mount-hover, #board-hover, [data-mesh-catalog]')];
   if (!catalogs.length) return;
 
   const meshes = new Map();
@@ -236,7 +236,8 @@
     note.className = 'model-note';
     note.textContent = failed ? tr('Prévia 3D indisponível','3D preview unavailable')
       : tr('Esquema · sem STL local','Diagram · no local STL');
-    slot.append(note);
+    if (slot.closest('[data-mesh-catalog]')) slot.replaceChildren(note);
+    else slot.append(note);
   }
 
   async function load(slot) {

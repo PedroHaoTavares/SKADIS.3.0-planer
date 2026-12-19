@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Estoque · SKÅDIS</title>
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/planner.css">
+  <link rel="stylesheet" href="assets/projects.css">
+  <link rel="stylesheet" href="assets/catalog-3d.css">
+  <script defer src="assets/model-print-estimates.js"></script>
+  <script defer src="assets/catalog-3d.js"></script>
+  <script defer src="assets/supabase-config.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+  <script defer src="assets/projects.js"></script>
+</head>
+<body>
+  <header class="workspace-header">
+    <a class="brand" href="index.html" aria-label="SKÅDIS 3.0">
+      <img src="assets/favicon.svg" width="34" height="34" alt="">
+      <span>SKÅDIS</span><sup>3.0</sup>
+    </a>
+    <nav class="workspace-nav" aria-label="Navegação principal" data-label="navigation">
+      <a href="planner.html" data-copy="planner">Planejador</a>
+      <a href="projects.html" data-copy="projects">Projetos</a>
+      <a href="stock.html" data-copy="stock" aria-current="page">Estoque</a>
+    </nav>
+  </header>
+  <main class="workspace-main" data-workspace="stock">
+    <div class="workspace-intro">
+      <div>
+        <h1 data-copy="stock">Estoque</h1>
+        <p data-copy="stockIntro">Registre as peças disponíveis para reaproveitá-las nos seus projetos.</p>
+      </div>
+      <a class="workspace-action" href="projects.html" data-copy="viewProjects">Ver projetos</a>
+    </div>
+    <section class="workspace-card workspace-gate" id="workspace-gate" aria-labelledby="gate-title">
+      <h2 id="gate-title" data-copy="loadingTitle">Carregando sua conta</h2>
+      <p id="gate-description" role="status"></p>
+      <form id="workspace-login" hidden>
+        <label>
+          <span data-copy="email">E-mail</span>
+          <input type="email" name="email" autocomplete="email" maxlength="254" required>
+        </label>
+        <button class="workspace-action is-primary" type="submit" data-copy="sendLink">Enviar link de acesso</button>
+      </form>
+      <a class="workspace-action" id="gate-account" href="planner.html" data-copy="accountLink" hidden>Abrir o planejador</a>
+      <button class="workspace-action" id="gate-retry" type="button" data-copy="retry" hidden>Tentar novamente</button>
+    </section>
+    <div id="workspace-content" hidden>
+      <section class="workspace-card stock-register" aria-labelledby="register-title">
+        <form id="add-inventory">
+          <h2 id="register-title" data-copy="registerPart">Cadastrar peça</h2>
+          <label>
+            <span data-copy="partFamily">Categoria</span>
+            <select id="part-family"></select>
+          </label>
+          <label>
+            <span data-copy="part">Peça</span>
+            <select id="inventory-catalog" required></select>
+          </label>
+          <label class="stock-quantity">
+            <span data-copy="quantity">Quantidade</span>
+            <input id="inventory-quantity" type="number" min="1" max="2147483647" step="1" inputmode="numeric" value="1" required>
+          </label>
+          <button class="workspace-action is-primary" type="submit" data-copy="addPart">Adicionar ao estoque</button>
+          <p class="workspace-feedback" id="add-feedback" role="status"></p>
+        </form>
+        <div class="stock-preview" id="stock-preview" data-mesh-catalog></div>
+      </section>
+      <section class="workspace-card stock-list" aria-labelledby="stock-title">
+        <div class="workspace-section-heading">
+          <div>
+            <h2 id="stock-title" data-copy="myStock">Minhas peças</h2>
+            <p id="stock-summary"></p>
+          </div>
+          <label class="stock-search">
+            <span class="sr" data-copy="searchStock">Pesquisar no estoque</span>
+            <input type="search" id="stock-search" placeholder="Pesquisar no estoque" data-placeholder="searchStock">
+          </label>
+        </div>
+        <p class="workspace-feedback" id="workspace-feedback" role="status"></p>
+        <div id="inventory-list"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
