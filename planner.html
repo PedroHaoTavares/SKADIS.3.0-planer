@@ -980,31 +980,56 @@ window.applySavedPlan = function(plan) {
   go();
 };
 window.getPremiumGuidePayload = function(hardware={}) {
-  if(!G)return null;
-  const parts=new Map();
-  const roleNames={corner:t('roleCorner'),topbot:t('roleTopbot'),side:t('roleSide'),std:t('roleStd')};
-  function add(file,plate,name,size,quantity,model){
-    const key=`${file}|${plate}`;
-    if(parts.has(key))parts.get(key).quantity+=quantity;
-    else parts.set(key,{name,size,file:shortFile(file),plate,quantity,modelPath:model?.path||null});
-  }
-  for(const mod of G.lay.mods){
-    if(mod.role==='mount'){
-      const m=MOUNTS[mod.mountKey],models=localMountModel(mod.mountKey);
-      add('SKADIS_modular_board_3.0_mounting.3mf',m.bpl,`${t('legMount')} · ${roleNames[mod.mountKey==='mid'?'std':mod.mountKey]}`,'40 × 40',1,models?.bracket);
-      add('SKADIS_modular_board_3.0_mounting.3mf',m.dpl,`${t('spacers')} · ${mountName(mod.mountKey,true)}`,'',1,models?.spacer);
-      continue;
+  if (!G) return null;
+  const parts = new Map();
+  const mountingFile = 'SKADIS_modular_board_3.0_mounting.3mf';
+  const roleNames = {corner:t('roleCorner'),topbot:t('roleTopbot'),side:t('roleSide'),std:t('roleStd')};
+  let nextModuleRef = 1;
+
+  function addPart(file, plate, name, size, quantity, model, fixedRef) {
+    const key = file === '??' || plate === '??' ? `${file}|${plate}|${name}|${size}` : `${file}|${plate}`;
+    let part = parts.get(key);
+    if (!part) {
+      const ref = fixedRef ?? `M${String(nextModuleRef++).padStart(2,'0')}`;
+      part = {ref,name,size,file:shortFile(file),fileName:file,plate,quantity:0,modelPath:model?.path||null};
+      parts.set(key,part);
     }
-    const w=mod.wC*S,h=mod.hC*S,pf=plateFor(mod.role,w,h,mod.variant);
-    const model=localPartModel(mod.role,w,h);
-    add(pf.file,pf.plate,`${roleNames[mod.role]||roleNames.std}${mod.role==='corner'?` · ${mod.variant}`:''}`,`${w} × ${h}`,1,model);
+    part.quantity += quantity;
+    return part.ref;
   }
-  const ci=connectorInfo();
-  add(ci.file,ci.plate,t('connectorName'),'20 × 20',G.bom.connCnt,localConnectorModel());
+
+  const modules = G.lay.mods.map(mod => {
+    const module = {x:mod.x,y:mod.y,w:mod.wC,h:mod.hC,role:mod.role};
+    if (mod.variant) module.variant = mod.variant;
+    if (mod.role === 'mount') {
+      const spec = MOUNTS[mod.mountKey];
+      const models = localMountModel(mod.mountKey);
+      module.mountKey = mod.mountKey;
+      module.partRef = addPart(mountingFile,spec.bpl,mountName(mod.mountKey),'40 × 40',1,models?.bracket,`S${spec.bpl}`);
+      module.spacerRef = addPart(mountingFile,spec.dpl,mountName(mod.mountKey,true),'',1,models?.spacer,`E${spec.dpl}`);
+    } else {
+      const w = mod.wC * S;
+      const h = mod.hC * S;
+      const {file,plate} = plateFor(mod.role,w,h,mod.variant);
+      const corner = mod.role === 'corner' ? ` · ${t(['TL','BL'].includes(mod.variant) ? 'varTLBL' : 'varTRBR')}` : '';
+      // O STL local de canto não distingue os dois modelos das placas 3MF.
+      const model = mod.role === 'corner' ? null : localPartModel(mod.role,w,h);
+      module.partRef = addPart(file,plate,roleNames[mod.role]+corner,`${w} × ${h}`,1,model);
+    }
+    return module;
+  });
+
+  const points = G.pts.map(({x,y,key}) => {
+    const {bpl,dpl} = MOUNTS[key];
+    return {x,y,key,type:roleNames[key==='mid'?'std':key],bracketPlate:bpl,spacerPlate:dpl,bracketRef:`S${bpl}`,spacerRef:`E${dpl}`};
+  });
+  const connectors = G.lay.conns.map(({x,y}) => ({x,y}));
+  const connector = connectorInfo();
+  addPart(connector.file,connector.plate,t('connectorName'),'20 × 20',connectors.length,localConnectorModel(),'C01');
+
   return {
     version:1,variant:VARK,language:LANG==='en'?'en':'pt',widthMm:G.wC*S,heightMm:G.hC*S,density:document.getElementById('dv').textContent,
-    modules:G.lay.mods.map(m=>({x:m.x,y:m.y,w:m.wC,h:m.hC,role:m.role})),
-    points:G.pts.map(p=>({x:p.x,y:p.y,type:roleNames[p.key==='mid'?'std':p.key]||t('roleStd'),bracketPlate:MOUNTS[p.key].bpl,spacerPlate:MOUNTS[p.key].dpl})),
+    modules,points,connectors,
     parts:[...parts.values()],images:[],hardware,
   };
 };
