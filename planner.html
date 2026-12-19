@@ -2074,6 +2074,8 @@ function renderCatalog(b, pts, lay){
 }
 
 const PRINT_PROGRESS_KEY = 'skadis-print-progress-v1';
+const EDGE_SPACER_PROGRESS_KEY = 'mount:spacer:edge';
+
 function printProgressEntries(b, lay){
   const entries=[];
   const corners={};
@@ -2098,31 +2100,40 @@ function printProgressEntries(b, lay){
     if(!qty)continue;
     const models=localMountModel(key);
     entries.push({key:`mount:bracket:${key}`,name:`${mountNames[key]} · ${LANG==='pt'?'suporte':'bracket'}`,qty,model:models?.bracket});
-    entries.push({key:`mount:spacer:${key}`,name:`${mountNames[key]} · ${LANG==='pt'?'espaçador':'spacer'}`,qty,model:models?.spacer});
+    if(key==='corner'||key==='mid'){
+      entries.push({key:`mount:spacer:${key}`,name:mountName(key,true),qty,model:models?.spacer});
+    }
+  }
+  const edgeSpacerQuantity=b.sN+b.tN;
+  if(edgeSpacerQuantity>0){
+    entries.push({
+      key:EDGE_SPACER_PROGRESS_KEY,
+      name:mountName('side',true),
+      qty:edgeSpacerQuantity,
+      model:localMountModel('side')?.spacer,
+    });
   }
   return entries.filter(x=>x.qty>0);
 }
-function mergeProgressByModel(entries){
-  const merged=[],spacers=new Map();
-  for(const item of entries){
-    if(!item.key.startsWith('spacer-')||!item.model?.path){merged.push(item);continue;}
-    const group=spacers.get(item.model.path);
-    if(group){group.qty+=item.qty;group.sourceKeys.push(item.key);}
-    else{
-      const copy={...item,sourceKeys:[item.key]};
-      spacers.set(item.model.path,copy);
-      merged.push(copy);
-    }
-  }
-  for(const item of merged){
-    if(item.sourceKeys?.length>1){
-      const file=item.model.path.split('/').pop().replace(/\.stl$/i,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
-      item.key=`spacer-model-${file}`;
-    }
-  }
-  return merged;
+
+function migrateEdgeSpacerProgress(saved){
+  if(Object.hasOwn(saved,EDGE_SPACER_PROGRESS_KEY))return false;
+  const splitKeys=[
+    ['mount:spacer:side','spacer-side'],
+    ['mount:spacer:topbot','spacer-topbot'],
+  ];
+  const oldGroupedKey='spacer-model-espa-ador-lateral-superior-inferior';
+  if(![...splitKeys.flat(),oldGroupedKey].some(key=>Object.hasOwn(saved,key)))return false;
+
+  const splitQuantity=splitKeys.reduce((total,[recent,old])=>{
+    return total+Math.max(0,Number(Object.hasOwn(saved,recent)?saved[recent]:saved[old])||0);
+  },0);
+  // The old grouped count and the split counts can describe the same pieces.
+  saved[EDGE_SPACER_PROGRESS_KEY]=Math.max(splitQuantity,Number(saved[oldGroupedKey])||0);
+  return true;
 }
-function progressStorageKey(entries){
+
+function progressStorageKey(){
   return `${PRINT_PROGRESS_KEY}:shared:${G.wC}x${G.hC}`;
 }
 function legacyProgressStorageKey(entries){
@@ -2131,14 +2142,15 @@ function legacyProgressStorageKey(entries){
 }
 function renderPrintProgress(){
   if(!G)return;
-  const legacyEntries=printProgressEntries(G.bom,G.lay);
-  const entries=mergeProgressByModel(legacyEntries);
-  const storeKey=progressStorageKey(entries);
-  let saved={};
-  try{saved=JSON.parse(localStorage.getItem(storeKey)||'{}')||{};}catch{}
-  if(!Object.keys(saved).length){
+  const entries=printProgressEntries(G.bom,G.lay);
+  const storeKey=progressStorageKey();
+  let saved=null;
+  let importedLegacy=false;
+  try{saved=JSON.parse(localStorage.getItem(storeKey));}catch{}
+  if(!saved||typeof saved!=='object'||Array.isArray(saved)){
+    saved={};
     try{
-      let legacy=JSON.parse(localStorage.getItem(legacyProgressStorageKey(legacyEntries))||'{}')||{};
+      let legacy=JSON.parse(localStorage.getItem(legacyProgressStorageKey(entries))||'{}')||{};
       if(!Object.keys(legacy).length){
         const prefix=`${PRINT_PROGRESS_KEY}:`,dimension=`:${G.wC}x${G.hC}:`;
         const candidates=[];
@@ -2161,13 +2173,15 @@ function renderPrintProgress(){
             saved[item.key]=Number(legacy[oldKey])||0;
           } else if(item.key==='connector:20x20') saved[item.key]=Number(legacy['connector-20x20'])||0;
           else if(item.key.startsWith('mount:bracket:')) saved[item.key]=Number(legacy[`bracket-${item.key.split(':')[2]}`])||0;
-          else if(item.key.startsWith('mount:spacer:')) saved[item.key]=Number(legacy[`spacer-${item.key.split(':')[2]}`])||0;
-          else if(item.key.startsWith('spacer-model-')) saved[item.key]=Object.entries(legacy).reduce((n,[key,value])=>n+(key.startsWith('spacer-')?(Number(value)||0):0),0);
-          if(item.sourceKeys?.length>1)saved[item.key]=item.sourceKeys.reduce((n,key)=>n+(Number(legacy[key])||0),0);
+          else if(item.key.startsWith('mount:spacer:')&&item.key!==EDGE_SPACER_PROGRESS_KEY) saved[item.key]=Number(legacy[`spacer-${item.key.split(':')[2]}`])||0;
         }
-        try{localStorage.setItem(storeKey,JSON.stringify(saved));}catch{}
+        importedLegacy=true;
       }
     }catch{}
+  }
+  const migratedSpacer=migrateEdgeSpacerProgress(saved);
+  if(importedLegacy||migratedSpacer){
+    try{localStorage.setItem(storeKey,JSON.stringify(saved));}catch{}
   }
   const total=entries.reduce((n,x)=>n+x.qty,0);
   const done=entries.reduce((n,x)=>n+Math.min(x.qty,Math.max(0,Number(saved[x.key])||0)),0);
@@ -2195,16 +2209,18 @@ function renderPrintProgress(){
     saved[key]=value;
     try{localStorage.setItem(storeKey,JSON.stringify(saved));}catch{}
     const row=input.closest('.progress-row');
-    row.classList.toggle('is-complete',value===Number(input.max));
-    row.querySelector(`[data-progress-count="${key}"]`).textContent=value;
-    row.querySelector('progress').value=value;
+    const progress=row.querySelector('progress');
+    const completed=Math.min(value,progress.max);
+    row.classList.toggle('is-complete',completed===progress.max);
+    row.querySelector(`[data-progress-count="${key}"]`).textContent=completed;
+    progress.value=completed;
     const current=entries.reduce((n,x)=>n+Math.min(x.qty,Math.max(0,Number(saved[x.key])||0)),0);
     document.getElementById('progress-done').textContent=current;
     document.getElementById('progress-total-bar').value=current;
     document.getElementById('progress-percent').textContent=`${total?Math.round(current*100/total):0}%`;
-    root.querySelector('.progress-summary-copy span:last-child').textContent=current===total?t('progressComplete'):t('progressDone');
+    root.querySelector('.progress-summary-copy > span:last-child').textContent=current===total?t('progressComplete'):t('progressDone');
   }));
-  root.querySelector('#progress-reset').addEventListener('click',()=>{try{localStorage.removeItem(storeKey);}catch{} renderPrintProgress();});
+  root.querySelector('#progress-reset').addEventListener('click',()=>{try{localStorage.setItem(storeKey,'{}');}catch{} renderPrintProgress();});
 }
 
 function pCard(wMm,hMm,role,n,note=''){
