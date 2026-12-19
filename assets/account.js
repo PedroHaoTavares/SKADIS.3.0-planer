@@ -156,7 +156,16 @@
     return true;
   }
 
-  window.SKADISAccount = { requirePremium, downloadPremiumGuide, refresh, refreshLanguage, isPremium: () => state.premium };
+  async function saveProject(title, plan, requiredParts) {
+    if (!await requirePremium()) return false;
+    const { error } = await state.client.from('projects').insert({
+      user_id:state.user.id,title:title.trim().slice(0,100),plan_data:plan,required_parts:requiredParts,
+    });
+    if (error) { window.alert(t('error')); return false; }
+    return true;
+  }
+
+  window.SKADISAccount = { requirePremium, downloadPremiumGuide, saveProject, refresh, refreshLanguage, isPremium: () => state.premium };
 
   document.addEventListener('DOMContentLoaded', () => {
     makeDialog();

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><title>Projetos · SKÅDIS</title>
+  <link rel="stylesheet" href="assets/planner.css"><link rel="stylesheet" href="assets/account.css"><link rel="stylesheet" href="assets/projects.css">
+  <script defer src="assets/supabase-config.js"></script><script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script><script defer src="assets/projects.js"></script>
+</head>
+<body><main class="projects-app">
+  <header class="projects-header"><a class="brand" href="planner.html"><img src="assets/favicon.svg" width="34" height="34" alt><span>SKÅDIS</span><sup>3.0</sup></a><a class="home-link" href="planner.html">← Planejador</a><span class="premium-badge">PREMIUM</span></header>
+  <section class="projects-intro"><p class="eyebrow">OFICINA</p><h1>Projetos e estoque</h1><p>Cadastre as peças que já tem. Cada projeto usa o mesmo estoque, mesmo quando você alterna entre Standard, XL e Misto.</p></section>
+  <section id="projects-gate" class="project-card" hidden><h2>Acesso Premium</h2><p>Entre com sua conta Premium para sincronizar estoque e projetos.</p><form id="project-login"><label>E-mail<input name="email" type="email" required maxlength="254" autocomplete="email"></label><button class="account-primary">Enviar link de acesso</button></form><p id="project-message" aria-live="polite"></p></section>
+  <div id="projects-content" hidden>
+    <section class="project-card"><div class="section-heading"><div><p class="eyebrow">PEÇAS DISPONÍVEIS</p><h2>Meu estoque</h2></div><button id="save-stock" class="account-primary">Salvar quantidades</button></div><p class="muted">Cadastre suas peças mesmo antes de criar um projeto. Os mesmos tipos servem aos conjuntos Mini, Standard, XL e Misto.</p><form id="add-inventory" class="add-inventory"><label for="inventory-catalog">Peça<select id="inventory-catalog"></select></label><button class="account-secondary" type="submit">Adicionar peça</button></form><div id="inventory-list"></div><p id="inventory-message" aria-live="polite"></p></section>
+    <section class="project-card"><div class="section-heading"><div><p class="eyebrow">PLANEJAMENTO</p><h2>Meus projetos</h2></div><a class="account-primary" href="planner.html">Planejar impressão</a></div><div id="project-list"></div></section>
+  </div>
+</main></body></html>
