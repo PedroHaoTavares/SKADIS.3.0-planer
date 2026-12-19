@@ -1,0 +1,28 @@
+.account-open,.account-primary,.account-secondary,.account-plan button { border:1px solid var(--b2,#cacec3); border-radius:8px; padding:8px 12px; background:var(--s1,#fffefa); color:var(--t1,#1e211f); font:600 13px/1.2 system-ui,sans-serif; cursor:pointer; }
+.account-open { min-height:38px; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.account-primary { background:#ff642a; color:#fff; border-color:#ff642a; }
+.account-open:hover,.account-secondary:hover,.account-plan button:hover { background:var(--s2,#f4f4ef); }
+.account-primary:disabled { opacity:.55; cursor:wait; }
+.account-dialog { width:min(600px,calc(100vw - 32px)); max-height:min(820px,calc(100dvh - 32px)); padding:clamp(24px,5vw,38px); border:1px solid #d9dad2; border-radius:20px; color:#1e211f; background:#fffefa; box-shadow:0 24px 80px #1116; }
+.account-dialog::backdrop { background:#151a17aa; backdrop-filter:blur(3px); }
+.account-dialog[open] { animation:account-in .16s ease-out; }
+@keyframes account-in { from {opacity:0;transform:translateY(7px) scale(.99)} to {opacity:1;transform:none} }
+.account-top { display:flex; align-items:center; justify-content:space-between; margin:0 0 16px; font:750 25px/1.2 system-ui,sans-serif; letter-spacing:-.03em; }
+.account-top button { font-size:30px; line-height:1; padding:4px 8px; border:0; background:none; cursor:pointer; }
+.account-lead,.account-premium p,.account-empty { color:#5b625d; font:16px/1.6 system-ui,sans-serif; }
+.account-login { display:grid; gap:16px; margin-top:24px; }
+.account-login label { display:grid; gap:8px; font:650 15px system-ui,sans-serif; }
+.account-login input { width:100%; min-height:50px; border:1px solid #cacec3; border-radius:10px; padding:13px 14px; font:16px system-ui,sans-serif; }
+.account-login .account-primary { min-height:50px; font-size:15px; }
+#account-message { min-height:24px; color:#4c5d50; font:14px/1.5 system-ui,sans-serif; }
+#account-member { margin-top:18px; }
+.account-user { margin-bottom:14px; font:600 14px system-ui,sans-serif; overflow-wrap:anywhere; }
+.account-premium { border:1px solid #ead2c1; background:#fff7f1; border-radius:10px; padding:13px; margin-bottom:16px; }
+.account-premium strong { display:block; margin-bottom:4px; font:700 14px system-ui,sans-serif; }
+.account-premium p+p { margin-top:7px; }
+#account-member h3 { margin:20px 0 9px; font:700 15px system-ui,sans-serif; }
+.account-plan { display:flex; align-items:center; gap:6px; padding:8px 0; border-bottom:1px solid #eceee9; font:13px system-ui,sans-serif; }
+.account-plan span { flex:1; }
+.account-plan button { padding:6px 8px; font-size:12px; }
+#account-logout { margin-top:16px; }
+@media(max-width:520px) { .account-open { min-width:34px; padding-inline:7px; font-size:12px; } .account-dialog { padding:22px; border-radius:16px; } .account-top { font-size:22px; } .account-lead,.account-premium p,.account-empty { font-size:15px; } }

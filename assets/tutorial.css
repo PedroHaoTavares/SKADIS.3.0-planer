@@ -1,0 +1,70 @@
+/* Printable guide. Keep normal Ctrl+P / Print list independent. */
+#guide-options {
+  display: grid; gap: 9px; margin: 15px 0;
+  padding: 13px; border-radius: var(--r); background: var(--s2);
+}
+#guide-options .primary {
+  margin: 0; padding: 8px; gap: 8px; justify-content: center; font-weight: 600;
+  line-height: 1.2; height: auto; min-height: 42px; border-radius: 8px;
+}
+#guide-options summary::after { content: '+'; margin-left: auto; font-size: 18px; }
+#guide-options details[open] summary::after { content: '−'; }
+#guide-options label { display: grid; gap: 3px; font-size: 12px; margin-top: 8px; }
+#guide-options input {
+  background: var(--s1); border: 1px solid var(--b2); border-radius: 6px;
+  padding: 7px; width: 100%; min-width: 0; font-size: 14px;
+}
+#guide-options .hint { margin: 0; }
+#assembly-guide { display: none; }
+@page assembly { size: A4 portrait; margin: 12mm 13mm; }
+@media print {
+  #guide-options, body.guide-print .app, body.guide-print .app.focused { display: none !important; }
+  body.guide-print { page: assembly; }
+  #assembly-guide {
+    display: block; color: #202d2a; background: white;
+    font: 11pt/1.43 Arial, sans-serif; font-variant-numeric: tabular-nums;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .guide-sheet { display: flex; flex-direction: column; height: 269mm; }
+  .guide-sheet + .guide-sheet { break-before: page; }
+  .guide-sheet > * { flex: none; }
+  .guide-bar, .guide-foot, .guide-key, .guide-stats { display: flex; align-items: center; justify-content: space-between; }
+  .guide-bar, .guide-foot { font: 10pt var(--mono); color: #495550; }
+  .guide-bar { border-bottom: 1px solid #c8ceca; padding-bottom: 3mm; margin-bottom: 6mm; }
+  .guide-bar strong { display: flex; align-items: center; gap: 9px; font: bold 15pt Arial; color: #202d2a; letter-spacing: -.5pt; }
+  .guide-foot { border-top: 1px solid #c8ceca; padding-top: 3mm; margin-top: auto; }
+  .guide-sheet h2 { font: bold 28pt/1.1 Arial; margin-bottom: 3mm; letter-spacing: -1.2pt; }
+  .guide-sheet h3 { margin: 5mm 0 2mm; font: bold 14pt Arial; }
+  .guide-sheet p { margin-bottom: 3mm; overflow-wrap: anywhere; }
+  .guide-sheet a { text-decoration: underline; color: #99401c; overflow-wrap: anywhere; }
+  .guide-sheet .callout { padding: 4mm; background: #fff2e8; border-left: 3px solid #eb672f; }
+  .guide-sheet .small { font-size: 9.5pt; color: #46544e; }
+  .guide-sheet svg { display: block; width: 100%; }
+  .guide-stats { padding: 4mm 0; margin: 2mm 0 1mm; border-block: 1px solid #ced6ce; }
+  .guide-stats span { font-size: 10pt; }
+  .guide-stats b { display: block; font-size: 20pt; }
+  .guide-stats span:first-child b { color: #a13a0e; }
+  .guide-key { gap: 8px; margin: 3mm 0 5mm; font-size: 10pt; }
+  .guide-key i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; border: 1px solid #52635b; vertical-align: middle; }
+  .guide-sheet table { border-collapse: collapse; width: 100%; font-size: 10pt; }
+  .guide-sheet th, .guide-sheet td { text-align: left; padding: 5px 7px; border-bottom: 1px solid #dfe4de; }
+  .guide-sheet th { color: white; background: #233730; font-weight: 600; }
+  .guide-sheet tbody tr:nth-child(even) { background: #f1f4ef; }
+  .guide-sheet td:first-child { font-weight: 700; color: #9e380d; }
+  .guide-sheet .parts td:first-child { width: 12%; }
+  .guide-sheet .parts td:nth-child(2) { width: 41%; }
+  .guide-sheet .parts td:nth-child(3) { width: 23%; }
+  .guide-columns { display: grid; align-items: start; grid-template-columns: repeat(3,1fr); gap: 4mm; }
+  .guide-columns table { font: 9.5pt/1.45 var(--mono); }
+  .guide-columns th, .guide-columns td { padding: 5px 4px; }
+  .guide-sheet ol, .guide-sheet ul { list-style: none; padding: 0; margin: 0; }
+  .guide-sheet li { position: relative; padding-left: 11mm; margin-bottom: 4mm; }
+  .guide-sheet li::before { content: ''; position: absolute; left: 0; top: 1px; width: 5mm; height: 5mm; border: 1.5px solid #48594e; border-radius: 3px; }
+  .guide-sheet ol li::before { content: counter(list-item,decimal-leading-zero); width: 8mm; height: 8mm; border: none; background: #ff7842; font: bold 11pt/8mm var(--mono); text-align: center; }
+  .guide-sheet li b { display: block; font-size: 12pt; }
+  .guide-sheet .hardware { table-layout: fixed; margin-bottom: 4mm; overflow-wrap: anywhere; }
+  .guide-sheet .hardware td { padding: 9px; }
+  .guide-sheet .hardware td:first-child { width: 25%; }
+  .guide-sheet .hardware td:last-child { width: 27%; }
+  .guide-sheet .notes { height: 9mm; border-bottom: 1px solid #c8ceca; }
+}

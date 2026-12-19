@@ -1,0 +1,2247 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<title>SKÅDIS 3.0 · Planejador</title>
+<link rel="stylesheet" href="assets/planner.css">
+<link rel="stylesheet" href="assets/catalog-3d.css">
+<link rel="stylesheet" href="assets/tutorial.css">
+<link rel="stylesheet" href="assets/account.css">
+<script defer src="assets/supabase-config.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+<script defer src="assets/account.js"></script>
+<script defer src="assets/catalog-3d.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5V21h-6v-7H9v7H3z"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 14A9 9 0 0 1 10 3.1 9 9 0 1 0 20.9 14Z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M2.5 5l1 1 2-2m-3 8 1 1 2-2m-3 8 1 1 2-2"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h9m4 0h5"/><circle cx="10" cy="7" r="2.5"/><circle cx="14" cy="17" r="2.5"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2"/><path d="M3 10h18M9 4v6m6 0v10"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></symbol>
+  <symbol id="i-catalog" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></symbol>
+  <symbol id="i-fit" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/><rect x="7.5" y="8" width="9" height="8" rx="1"/></symbol>
+  <symbol id="i-max" viewBox="0 0 24 24"><path d="M3 10V3h7m4 0h7v7m0 4v7h-7m-4 0H3v-7"/></symbol>
+  <symbol id="i-min" viewBox="0 0 24 24"><path d="M10 3v7H3m11-7v7h7M3 14h7v7m4 0v-7h7"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M21 12H3m7-7-7 7 7 7"/></symbol>
+  <symbol id="i-width" viewBox="0 0 24 24"><path d="M2 5v14M22 5v14M5 12h14m-4-4 4 4-4 4M9 8l-4 4 4 4"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 8V3h12v5m0 9h3V8H3v9h3m11-6h1M6 14h12v7H6z"/></symbol>
+  <symbol id="i-bed" viewBox="0 0 40 32"><path d="M2 18v4l18 9 18-9v-4M2 18l18-9 18 9-18 9z"/><path d="M20 27v4"/></symbol>
+  <symbol id="i-mixed" viewBox="0 0 40 32"><path d="m2 9 8-4 8 4-8 4zM10 13v8l-8-4V9m16 0v8l-8 4M17 17l9-5 12 6-12 6zM17 17v8l9 5 12-6v-6M26 24v6"/><path d="m6 11 4 2 4-2m10 7 2 1 5-3"/></symbol>
+  <symbol id="i-layer" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+  <symbol id="i-part" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 7v3m0 4v3m4-6.5v3M16 7v3m0 4v3"/></symbol>
+  <symbol id="i-conn" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1.5"/><path d="M12 3v18M3 12h18"/></symbol>
+  <symbol id="i-spacer" viewBox="0 0 24 24"><ellipse cx="12" cy="7" rx="8" ry="4"/><ellipse cx="12" cy="7" rx="2.5" ry="1.2"/><path d="M4 7v10a8 4 0 0 0 16 0V7"/></symbol>
+  <symbol id="i-checklist" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5l1.5 1.5L7 4m-4 8 1.5 1.5L7 11m-4 8 1.5 1.5L7 18"/></symbol>
+</svg>
+<div class="app">
+  <header>
+    <a class="brand" href="index.html" aria-label="SKÅDIS 3.0">
+      <img src="assets/favicon.svg" width="34" height="34" alt=""><span>SKÅDIS</span><sup>3.0</sup>
+    </a>
+    <h1 data-i18n="planner">Planejador</h1>
+    <div class="site-tools">
+      <a class="home-link" href="index.html"><svg aria-hidden="true"><use href="#i-home"/></svg><span data-i18n="homeLink">Início</span></a>
+      <button id="langbtn" onclick="toggleLang()"><svg aria-hidden="true"><use href="#i-globe"/></svg><span>EN</span></button>
+      <button class="tool" id="themebtn" onclick="toggleTheme()"><svg aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <button class="account-open" type="button" data-account-open>Conta</button>
+      <button class="primary" id="listbtn" aria-controls="list-panel" aria-expanded="false" onclick="showList(!listOpen)">
+        <svg aria-hidden="true"><use href="#i-list"/></svg>
+        <span class="long" data-i18n="printList">Lista de impressão</span><span class="short" data-i18n="list">Lista</span>
+      </button>
+    </div>
+  </header>
+  <aside id="sidebar">
+    <div id="settings-panel">
+      <div class="rail-heading"><h2 data-i18n="settings">Seu painel</h2><span id="hbadge"></span></div>
+      <section class="panel">
+        <h3 data-i18n="variant">Conjunto de módulos</h3>
+        <div class="var-seg variants">
+          <button class="var-btn" onclick="setVariant('mini')" id="vb-mini">
+            <svg viewBox="0 0 40 32" aria-hidden="true"><use href="#i-bed"/><path d="m12 15 8-4 8 4-8 4z"/></svg>Mini
+          </button>
+          <button class="var-btn" onclick="setVariant('standard')" id="vb-standard">
+            <svg viewBox="0 0 40 32" aria-hidden="true"><use href="#i-bed"/><path d="m8 13 12-6 12 6-12 6z"/></svg>Standard
+          </button>
+          <button class="var-btn" onclick="setVariant('xl')" id="vb-xl">
+            <svg viewBox="0 0 40 32" aria-hidden="true"><use href="#i-bed"/><path d="m4 11 16-8 16 8-16 8z"/></svg>XL
+          </button>
+          <button class="var-btn" onclick="setVariant('mixed')" id="vb-mixed" aria-pressed="false"><svg viewBox="0 0 40 32" aria-hidden="true"><use href="#i-mixed"/></svg><span data-i18n="mixedLabel">Misto</span><small class="premium-badge">PREMIUM</small></button>
+        </div>
+        <p class="hint" id="varHint"></p>
+      </section>
+      <section class="panel printer-fit" id="printer-fit-panel" hidden>
+        <div class="panel-heading"><h3 data-i18n="printerFitTitle">Impressora 3D</h3><small class="premium-badge">PREMIUM</small></div>
+        <p class="hint" data-i18n="printerFitHint">Escolha seu modelo para sugerir os conjuntos que cabem na área de impressão.</p>
+        <label class="printer-label"><span data-i18n="printerModel">Modelo da impressora</span><select id="printer-model" onchange="updatePrinterProfile(true)"></select></label>
+        <label class="printer-label" id="printer-name-field" hidden><span data-i18n="printerName">Nome do modelo</span><input id="printer-name" type="text" maxlength="80" autocomplete="off" onchange="updatePrinterProfile(true)"></label>
+        <div class="printer-dims"><label><span data-i18n="printAreaX">Área X (mm)</span><input id="printer-x" type="number" min="80" max="1000" step="1" onchange="updatePrinterProfile(true)"></label><label><span data-i18n="printAreaY">Área Y (mm)</span><input id="printer-y" type="number" min="80" max="1000" step="1" onchange="updatePrinterProfile(true)"></label></div>
+        <p class="hint" data-i18n="mixedSetHelp">Selecione os conjuntos que sua impressora consegue imprimir. Os arquivos menores necessários são incluídos automaticamente.</p>
+        <div id="mixed-tier-options" class="mixed-tier-options"></div>
+        <p class="hint" id="printer-fit-result" aria-live="polite"></p>
+      </section>
+      <section class="panel measures">
+        <div class="panel-heading"><h3 data-i18n="boardSize">Tamanho do painel</h3><small data-i18n="increment">Passos de 4 cm</small></div>
+        <div class="dimension">
+          <label for="width-cm"><svg aria-hidden="true"><use href="#i-width"/></svg><span data-i18n="width" id="width-label">Largura</span></label>
+          <span class="cells" id="wh"></span>
+          <div class="unit"><input id="width-cm" type="number" inputmode="numeric" min="12" max="600" step="4" aria-describedby="wh" onchange="setCentimeters(this,'ws')"><span>cm</span></div>
+          <input type="range" id="ws" aria-labelledby="width-label" min="3" max="150" value="20" oninput="resetExclAndGo()">
+          <output for="ws" id="wv" class="sr"></output>
+        </div>
+        <div class="dimension">
+          <label for="height-cm"><svg class="vertical" aria-hidden="true"><use href="#i-width"/></svg><span data-i18n="height" id="height-label">Altura</span></label>
+          <span class="cells" id="hh"></span>
+          <div class="unit"><input id="height-cm" type="number" inputmode="numeric" min="12" max="600" step="4" aria-describedby="hh" onchange="setCentimeters(this,'hs')"><span>cm</span></div>
+          <input type="range" id="hs" aria-labelledby="height-label" min="3" max="150" value="15" oninput="resetExclAndGo()">
+          <output for="hs" id="hv" class="sr"></output>
+        </div>
+      </section>
+      <section class="panel anchors">
+        <div class="panel-heading"><h3><label for="dens" data-i18n="mountDensity">Densidade de fixação</label></h3><output for="dens" id="dv"></output></div>
+        <input type="range" id="dens" min="1" max="5" value="3" oninput="go()">
+        <div class="density-labels"><span data-i18n="dense">Mais densa</span><span data-i18n="sparse">Mais espaçada</span></div>
+        <div class="span-row"><span data-i18n="span">Espaçamento</span><strong id="di"></strong></div>
+        <p class="hint" data-i18n="vertHint"></p>
+      </section>
+      <section class="panel cutouts">
+        <details id="exclusion-options">
+          <summary><span data-i18n="excl">Pontos sem fixação</span><span id="exclCount" hidden></span><svg aria-hidden="true"><use href="#i-down"/></svg></summary>
+          <p class="hint" data-i18n="exclHint"></p>
+          <div class="var-seg modes">
+            <button class="var-btn" id="em-off" onclick="setExclMode('off')" data-i18n="emOff">Desligado</button>
+            <button class="var-btn" id="em-col" onclick="setExclMode('col')" data-i18n="emCol">Coluna</button>
+            <button class="var-btn" id="em-row" onclick="setExclMode('row')" data-i18n="emRow">Linha</button>
+            <button class="var-btn" id="em-pt" onclick="setExclMode('pt')" data-i18n="emPt">Ponto</button>
+          </div>
+          <div id="exclList"></div>
+          <button id="exclClear" onclick="clearExclusions()" data-i18n="exclClear">Limpar</button>
+        </details>
+        <div id="exclWarn" aria-live="polite"></div>
+      </section>
+      <a class="source" href="https://makerworld.com/en/models/2572477-ikea-skadis-modular-pegboard-3-0" target="_blank" rel="noopener"><span data-i18n="subtitle"></span> ↗</a>
+    </div>
+    <div id="list-panel" hidden>
+      <div class="rail-heading">
+        <button class="tool" onclick="showList(false)" data-label="adjust"><svg aria-hidden="true"><use href="#i-back"/></svg></button>
+        <h2 data-i18n="printList">Lista de impressão</h2>
+        <button class="tool" onclick="window.print()" data-label="print" title="Gerar ou salvar manual em PDF" aria-label="Gerar ou salvar manual em PDF"><svg aria-hidden="true"><use href="#i-print"/></svg></button>
+      </div>
+      <p class="hint" data-i18n="listHint"></p>
+      <form id="guide-options">
+        <details>
+          <summary data-i18n="hardwareOptions"></summary>
+          <p class="hint" data-i18n="hardwareHint"></p>
+          <label><span data-i18n="wallType"></span><input name="wall" maxlength="48"></label>
+          <label><span data-i18n="plugSize"></span><input name="plug" maxlength="48"></label>
+          <label><span data-i18n="plugUrl"></span><input name="plugLink" type="url" placeholder="https://" pattern="https?://.+" maxlength="2048"></label>
+          <label><span data-i18n="screwSize"></span><input name="screw" maxlength="48"></label>
+          <label><span data-i18n="screwUrl"></span><input name="screwLink" type="url" placeholder="https://" pattern="https?://.+" maxlength="2048"></label>
+        </details>
+        <button type="submit" class="primary"><svg aria-hidden="true"><use href="#i-print"/></svg><span data-i18n="printGuide"></span><small class="premium-badge">PREMIUM</small></button>
+        <p class="hint" data-i18n="saveGuide"></p>
+        <p id="premium-guide-status" class="hint" aria-live="polite"></p>
+      </form>
+      <section id="manual-summary" aria-live="polite"></section>
+      <div id="bom"></div>
+    </div>
+  </aside>
+  <main>
+    <div class="toolbar">
+      <div class="tabs" role="tablist" data-label="views">
+        <button class="tab on" id="tab-board" role="tab" aria-controls="vboard" aria-selected="true" onclick="showTab('board')">
+          <svg aria-hidden="true"><use href="#i-board"/></svg><span class="long" data-i18n="tabBoard">Layout do painel</span><span class="short" data-i18n="board">Painel</span>
+        </button>
+        <button class="tab" id="tab-mount" role="tab" aria-controls="vmount" aria-selected="false" tabindex="-1" onclick="showTab('mount')">
+          <svg aria-hidden="true"><use href="#i-pin"/></svg><span class="long" data-i18n="tabMount">Fixação na parede</span><span class="short" data-i18n="mount">Fixação</span>
+        </button>
+        <button class="tab" id="tab-cat" role="tab" aria-controls="vcat" aria-selected="false" tabindex="-1" onclick="showTab('cat')">
+          <svg aria-hidden="true"><use href="#i-catalog"/></svg><span class="long" data-i18n="tabCat">Catálogo de peças</span><span class="short" data-i18n="catalog">Catálogo</span>
+        </button>
+        <button class="tab" id="tab-progress" role="tab" aria-controls="vprogress" aria-selected="false" tabindex="-1" onclick="showTab('progress')">
+          <svg aria-hidden="true"><use href="#i-checklist"/></svg><span class="long" data-i18n="tabProgress">Acompanhar impressão</span><span class="short" data-i18n="progressShort">Imp.</span>
+        </button>
+      </div>
+      <div class="view-tools">
+        <div class="zoom">
+          <button class="tool" id="minus" onclick="changeZoom(-1)" data-label="zoomOut"><svg aria-hidden="true"><use href="#i-minus"/></svg></button>
+          <button id="scale" onclick="changeZoom(0)" data-label="fit">100%</button>
+          <button class="tool" id="plus" onclick="changeZoom(1)" data-label="zoomIn"><svg aria-hidden="true"><use href="#i-plus"/></svg></button>
+          <button class="tool fit" onclick="changeZoom(0)" data-label="fit"><svg aria-hidden="true"><use href="#i-fit"/></svg></button>
+        </div>
+        <button class="tool" id="focusbtn" onclick="toggleFocus()" aria-pressed="false" data-label="focus"><svg aria-hidden="true"><use href="#i-max"/></svg></button>
+      </div>
+    </div>
+    <div id="vboard" class="view on" role="tabpanel" aria-labelledby="tab-board">
+      <div class="cw">
+        <div class="ctop"><span data-i18n="frontView">Vista frontal</span><strong id="bsz"></strong><span class="metric"><span id="st6"></span></span>
+          <button id="end-excl" onclick="setExclMode('off')" hidden><span></span> ×</button>
+        </div>
+        <div class="drawing" tabindex="0" data-label="frontView"><canvas id="cvs" role="img" data-label="frontView"></canvas><div id="board-hover" class="part-hover" role="region" aria-live="polite" hidden></div></div>
+        <div class="legrow">
+          <span class="leg"><i class="corner"></i><span data-i18n="legCorner"></span></span>
+          <span class="leg"><i class="edge"></i><span data-i18n="legTopbot"></span></span>
+          <span class="leg"><i class="side"></i><span data-i18n="legSide"></span></span>
+          <span class="leg"><i class="center"></i><span data-i18n="legModule"></span></span>
+          <span class="leg"><i class="bracket"></i><span data-i18n="legMount"></span></span>
+          <span class="leg"><i class="connector"></i><span data-i18n="legConn"></span></span>
+          <span class="leg"><i class="screw"></i><span data-i18n="legScrew"></span></span>
+        </div>
+      </div>
+    </div>
+    <div id="vmount" class="view" role="tabpanel" aria-labelledby="tab-mount">
+      <div class="cw">
+        <div class="ctop"><span data-i18n="rearView">Vista traseira</span><strong id="msz"></strong><span class="metric"><span id="st5"></span> <span data-i18n="mountPts"></span></span></div>
+        <div class="drawing" tabindex="0" data-label="rearView"><canvas id="cvsm" role="img" data-label="rearView"></canvas><div id="mount-hover" class="mount-hover" role="region" aria-live="polite" hidden></div></div>
+        <div class="legrow">
+          <span class="leg"><i class="bracket"></i><span data-i18n="legCM"></span></span>
+          <span class="leg"><i class="side"></i><span data-i18n="legSM"></span></span>
+          <span class="leg"><i class="edge"></i><span data-i18n="legTBM"></span></span>
+          <span class="leg"><i class="mid"></i><span data-i18n="legMBM"></span></span>
+        </div>
+        <div id="mcnts"></div>
+      </div>
+    </div>
+    <div id="vcat" class="view" role="tabpanel" aria-labelledby="tab-cat" tabindex="0"><div id="catc"></div></div>
+    <div id="vprogress" class="view" role="tabpanel" aria-labelledby="tab-progress" tabindex="0"><div id="print-progress"></div></div>
+    <div class="totals" role="group" data-label="total">
+      <div class="grand"><svg aria-hidden="true"><use href="#i-layer"/></svg><strong id="st1"></strong><span data-i18n="allParts"></span></div>
+      <div><svg aria-hidden="true"><use href="#i-part"/></svg><strong id="st2"></strong><span data-i18n="modules"></span></div>
+      <div><svg aria-hidden="true"><use href="#i-conn"/></svg><strong id="st3"></strong><span data-i18n="connectors"></span></div>
+      <div><svg aria-hidden="true"><use href="#i-pin"/></svg><strong id="bracket-count"></strong><span data-i18n="bracketCount"></span></div>
+      <div><svg aria-hidden="true"><use href="#i-spacer"/></svg><strong id="spacer-count"></strong><span data-i18n="spacers"></span></div>
+      <span class="sr"><span id="st4"></span> <span data-i18n="brackets"></span></span>
+    </div>
+  </main>
+</div>
+<script src="assets/model-print-estimates.js"></script>
+<script>
+// ═══════════════════════════════════════════════════════════════
+// i18n
+// ═══════════════════════════════════════════════════════════════
+let LANG = 'pt';
+function readSetting(key) { try { return localStorage.getItem(key); } catch { return null; } }
+function saveSetting(key, value) { try { localStorage.setItem(key, String(value)); } catch {} }
+
+const I18N = {
+  pt: {
+    planner:'Planejador',settings:'Seu painel',adjust:'Voltar aos ajustes',list:'Lista',print:'Imprimir lista',views:'Vistas do projeto',
+    tabProgress:'Acompanhar impressão',progressShort:'Imp.',progressTitle:'Seu progresso de impressão',progressHint:'Atualize a quantidade conforme terminar cada peça. O progresso é salvo automaticamente neste navegador e fica separado por tamanho e conjunto do painel.',progressDone:'concluídas',progressOf:'de',progressReset:'Zerar progresso',progressSaved:'Salvo neste navegador',progressInput:'Quantidade já impressa',progressComplete:'Tudo impresso!',
+    closePreview:'Fechar prévia',
+    previewPlanned:'no projeto',
+    printGuide:'Manual de montagem premium (PDF)', saveGuide:'Inclui lista de peças, posições de fixação e prévias 3D dos STL disponíveis.',
+    hardwareOptions:'Parede e fixadores', hardwareHint:'Campos opcionais para o tutorial. Ficam salvos neste navegador. Valide medidas e carga com o fabricante.',
+    wallType:'Tipo de parede', plugSize:'Bucha · tipo e Ø × comprimento (mm)', screwSize:'Parafuso · tipo e Ø × comprimento (mm)',
+    plugUrl:'Link da bucha recomendada', screwUrl:'Link do parafuso recomendado',
+    focus:'Ampliar área de trabalho',leaveFocus:'Sair da tela ampliada',fit:'Ajustar à tela',zoomIn:'Aumentar zoom',zoomOut:'Diminuir zoom',
+    themeDark:'Usar tema escuro',themeLight:'Usar tema claro',remove:'Remover',increment:'Passos de 4 cm',
+    board:'Painel',mount:'Fixação',catalog:'Catálogo',bracketCount:'Suportes',spacers:'Espaçadores',
+    listHint:'A lista agrupa as peças por arquivo 3MF e indica a placa de cada uma. Passe o mouse sobre uma peça para localizá-la no desenho.',
+    subtitle:'Modelo original de Hao no MakerWorld',homeLink:'Início',boardSize:'Tamanho do painel',variant:'Conjunto de módulos',
+    varHints:['Módulos de até 160 mm (4 × 4 células).','Módulos de até 240 mm (6 × 6 células).','Módulos de até 320 mm (8 × 8 células).','Mistura arquivos Mini, Standard e XL, distribuindo os módulos em tamanhos mais equilibrados.'],
+    mixedLabel:'Misto', mixedModeHint:n=>`Modo Misto Premium · módulos de até ${n} mm, limitados aos conjuntos selecionados e à área útil da impressora.`, printerFitTitle:'Sua impressora', printerFitHint:'Escolha o modelo para ver quais conjuntos cabem na área útil de impressão. A sugestão reserva 5 mm em cada lado.', printerModel:'Modelo da impressora', printerName:'Nome do modelo', printAreaX:'Área X (mm)', printAreaY:'Área Y (mm)', mixedSetHelp:'Marque quais conjuntos quer usar. A impressora precisa ter área para cada tamanho marcado; arquivos menores necessários são incluídos automaticamente.', printerCustom:'Outro modelo (informar área)', printerFitNone:'Nenhum conjunto completo cabe nessa área. Confira as medidas úteis ou informe uma área maior.', printerFitSuggestion:n=>`Compatível: ${n}. A sugestão usa o maior conjunto que cabe com segurança.`, tierMini:'Mini · até 160 mm', tierStandard:'Standard · até 240 mm', tierXl:'XL · até 320 mm', tierNoFit:'não cabe na área cadastrada', tierFit:'compatível com a área cadastrada', mixedPremium:'O modo Misto e a recomendação por impressora fazem parte do Premium.',
+    width:'Largura',height:'Altura',mountDensity:'Densidade de fixação',span:'Espaçamento',dense:'Mais densa',sparse:'Mais espaçada',
+    vertHint:'Na vertical, use pontos mais próximos para evitar que o painel ceda.',total:'Resumo',allParts:'Peças no total',modules:'Módulos',connectors:'Conectores',brackets:'Peças de fixação',mountPts:'pontos de fixação',
+    printList:'Lista de impressão',tabBoard:'Layout do painel',tabMount:'Fixação na parede',tabCat:'Catálogo de peças',frontView:'Vista frontal',rearView:'Vista traseira',
+    legCorner:'Canto',legTopbot:'Topo e base',legSide:'Lateral',legModule:'Centro',legMount:'Suporte',legConn:'Conector',legScrew:'Parafuso',
+    legCM:'Fixações de canto',legSM:'Fixações laterais',legTBM:'Fixações superior e inferior',legMBM:'Fixação central',
+    densNames:['Muito densa','Densa','Normal','Espaçada','Muito espaçada'],cells:'células',plate:'placa',fromFile:'de',
+    secModules:'Módulos',secConn:'Conectores',secMount:'Fixação na parede',shts:'placa(s) de',perSheet:'por placa',shGroup:n=>`— ${n} un.`,
+    mountTotal:(n,c,s,tb,m)=>`Pontos de fixação: <b style="color:var(--acc2)">${n}</b> &nbsp;·&nbsp; Canto ×${c} &nbsp; Lateral ×${s} &nbsp; Superior/inferior ×${tb} &nbsp; Centro ×${m} &nbsp;·&nbsp; Parafusos: <b style="color:var(--acc2)">${n}</b>`,
+    catModule:'Módulo central',catTopbot:'Módulo superior e inferior',catSide:'Módulo lateral',catCorner:'Módulo de canto',catConn:'Conectores',catConnSheets:n=>`${n} placa(s)`,catMountH:'Kits de fixação — mounting.3mf · 7 placas',
+    catMountNote:`Cada ponto de fixação usa <b>2 peças</b>:<br><b>Suporte</b> (placas 01–04) — substitui o módulo no ponto de fixação e tem furo para parafuso.<br><b>Espaçador</b> (placas 05–07) — mantém cerca de 20 mm entre o painel e a parede; o parafuso passa por ele.`,
+    varTLBL:'canto sup. esq. + inf. esq.',varTRBR:'canto sup. dir. + inf. dir.',excl:'Pontos sem fixação',exclClear:'limpar',
+    exclHint:'Escolha um modo e clique nos pontos da vista frontal para desativar fixações onde houver fios ou canos.',emOff:'Desligado',emCol:'Coluna',emRow:'Linha',emPt:'Ponto',exclEmpty:'Nenhuma exclusão. Todos os pontos estão ativos.',
+    exclCols:'Colunas excluídas (X)',exclRows:'Linhas excluídas (Y)',exclPts:'Pontos excluídos (X,Y mm)',exclWarn:n=>`⚠ Há vãos grandes entre fixações (até ${n} mm). O painel pode ceder; aumente a densidade de fixação.`,
+    roleCorner:'Módulo de canto',roleTopbot:'Módulo superior/inferior',roleSide:'Módulo lateral',roleStd:'Módulo',connectorName:'Conector',bracketCorner:'Suportes de canto',bracketSide:'Suportes laterais',bracketTopbot:'Suportes superiores e inferiores',bracketMid:'Suporte central',
+  },
+  en: {
+    roleCorner:'Corner module',roleTopbot:'Top & bottom module',roleSide:'Side module',roleStd:'Module',connectorName:'Connector',
+    planner:'Planner',settings:'Your board',adjust:'Back to settings',list:'List',print:'Print list',views:'Project views',
+    tabProgress:'Print progress',progressShort:'Print',progressTitle:'Your print progress',progressHint:'Update the quantity as you finish each part. Progress saves automatically in this browser and is kept separate for each board size and module set.',progressDone:'completed',progressOf:'of',progressReset:'Reset progress',progressSaved:'Saved in this browser',progressInput:'Quantity already printed',progressComplete:'Everything is printed!',
+    closePreview:'Close preview',
+    previewPlanned:'in the plan',
+    printGuide:'Premium assembly manual (PDF)', saveGuide:'Includes parts list, mounting positions and 3D previews of available STL files.',
+    hardwareOptions:'Wall and hardware', hardwareHint:'Optional guide fields, saved in this browser. Verify dimensions and loads with the manufacturer.',
+    wallType:'Wall type', plugSize:'Wall plug · type and Ø × length (mm)', screwSize:'Screw · type and Ø × length (mm)',
+    plugUrl:'Recommended plug link', screwUrl:'Recommended screw link',
+    focus:'Expand workspace',leaveFocus:'Exit expanded view',fit:'Fit to view',zoomIn:'Zoom in',zoomOut:'Zoom out',
+    themeDark:'Use dark theme',themeLight:'Use light theme',remove:'Remove',increment:'4 cm steps',
+    board:'Board',mount:'Mounts',catalog:'Catalog',bracketCount:'Brackets',spacers:'Spacers',
+    listHint:'Parts are grouped by 3MF file with the plate number for each one. Hover over a part to locate it in the drawing.',
+    subtitle:'Original model by Hao on MakerWorld',homeLink:'Home', boardSize:'Board size',
+    variant:'Module set',
+    varHints:['Modules up to 160 mm (4 × 4 cells).','Modules up to 240 mm (6 × 6 cells).','Modules up to 320 mm (8 × 8 cells).','Mixes Mini, Standard and XL files, splitting the layout into more balanced module sizes.'],
+    mixedLabel:'Mixed', mixedModeHint:n=>`Premium Mixed mode · modules up to ${n} mm, limited by selected sets and the printer's usable build area.`, printerFitTitle:'Your 3D printer', printerFitHint:'Choose your model to see which sets fit its usable build area. Suggestions leave 5 mm clearance on every side.', printerModel:'Printer model', printerName:'Model name', printAreaX:'X area (mm)', printAreaY:'Y area (mm)', mixedSetHelp:'Select the sets you want to use. Your printer needs enough area for each checked size; required smaller files are included automatically.', printerCustom:'Other model (enter build area)', printerFitNone:'No complete set fits this area. Check the usable dimensions or enter a larger area.', printerFitSuggestion:n=>`Compatible: ${n}. The suggestion uses the largest set that safely fits.`, tierMini:'Mini · up to 160 mm', tierStandard:'Standard · up to 240 mm', tierXl:'XL · up to 320 mm', tierNoFit:'does not fit the saved area', tierFit:'fits the saved area', mixedPremium:'Mixed mode and printer recommendations are Premium features.',
+    width:'Width', height:'Height', mountDensity:'Mount density',
+    span:'Span', dense:'Dense', sparse:'Sparse',
+    vertHint:'Use closer spacing vertically to help prevent sagging.',
+    total:'Total', allParts:'All parts', modules:'Modules',
+    connectors:'Connectors', brackets:'Mounting parts', mountPts:'mount points',
+    printList:'Print list', tabBoard:'Board layout', tabMount:'Wall mounting',
+    tabCat:'Parts catalog', frontView:'Front view',
+    rearView:'Rear view',
+    legCorner:'Corner', legTopbot:'Top & bottom',
+    legSide:'Side', legModule:'Center',
+    legMount:'Bracket', legConn:'Connector', legScrew:'Wall screw',
+    legCM:'Corner mounts', legSM:'Side mounts', legTBM:'Top & bottom mounts', legMBM:'Mid board mount',
+    densNames:['Very dense','Dense','Normal','Sparse','Very sparse'],
+    cells:'cells', plate:'pl.', fromFile:'from',
+    secModules:'Modules', secConn:'Connectors', secMount:'Wall mounting',
+    shts:'sheets of', perSheet:'per sheet',
+    shGroup:n=>`— ${n} pcs.`,
+    mountTotal:(n,c,s,tb,m)=>`Total mount points: <b style="color:var(--acc2)">${n}</b> &nbsp;·&nbsp; Corner ×${c} &nbsp; Side ×${s} &nbsp; Top/bot ×${tb} &nbsp; Mid ×${m} &nbsp;·&nbsp; Wall screws: <b style="color:var(--acc2)">${n}</b>`,
+    catModule:'Module · center', catTopbot:'Top & bottom module',
+    catSide:'Side module', catCorner:'Corner module',
+    catConn:'Connectors', catConnSheets:n=>`${n} sheet${n>1?'s':''}`,
+    catMountH:'Mounting kits — mounting.3mf · 7 plates',
+    catMountNote:`Each mount point = <b>2 parts</b>:<br><b>Bracket</b> (pl. 01–04) — replaces module at mount point, has screw hole<br><b>Distance connector</b> (pl. 05–07) — creates ~20mm wall gap, screw goes through it`,
+    varTLBL:'TL+BL', varTRBR:'TR+BR',
+    excl:'Mount exclusions', exclClear:'clear',
+    exclHint:'Pick a mode, then click a mount point on the front view to toggle. Useful when wires or pipes hide in the wall.',
+    emOff:'Off', emCol:'Column', emRow:'Row', emPt:'Point',
+    exclEmpty:'No exclusions. All mount points active.',
+    exclCols:'Excluded columns (X)', exclRows:'Excluded rows (Y)', exclPts:'Excluded points (X,Y mm)',
+    exclWarn:n=>`⚠ Large gaps between mount points (up to ${n}mm). Risk of board sag — consider increasing mount density.`,
+  },
+
+};
+
+function t(key, ...args) {
+  const v = (I18N[LANG] && I18N[LANG][key]) ?? (I18N.en && I18N.en[key]);
+  return typeof v === 'function' ? v(...args) : (v ?? key);
+}
+
+function applyI18n() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.dataset.i18n;
+    const val = t(key);
+    if (val !== undefined) el.textContent = val;
+  });
+  const nextLang = LANG === 'pt' ? 'EN' : 'PT-BR';
+  document.querySelector('#langbtn span').textContent = nextLang;
+  document.getElementById('langbtn').title = LANG === 'pt' ? 'Mudar para inglês' : 'Switch to Brazilian Portuguese';
+  document.getElementById('langbtn').setAttribute('aria-label', document.getElementById('langbtn').title);
+  document.documentElement.lang = LANG === 'pt' ? 'pt-BR' : 'en';
+  document.title = 'SKÅDIS 3.0 · ' + t('planner');
+  updateToolLabels();
+}
+
+function toggleLang() {
+  LANG = LANG === 'pt' ? 'en' : 'pt';
+  saveSetting('skadis-lang', LANG);
+  applyI18n();
+  window.SKADISAccount?.refreshLanguage?.();
+  if (VARK) updateVariantHint();
+  if (!document.getElementById('printer-fit-panel').hidden) updatePrinterProfile(false);
+  go(); // re-render all dynamic content
+}
+
+function mountName(key, distance=false) {
+  if (LANG === 'pt') {
+    if (distance) return key === 'corner' ? 'Espaçador de canto' : key === 'mid' ? 'Espaçador central' : 'Espaçador lateral/superior/inferior';
+    return ({corner:'Suportes de canto',side:'Suportes laterais',topbot:'Suportes superiores e inferiores',mid:'Suporte central'})[key];
+  }
+  const m = MOUNTS[key];
+  return distance ? m.dist : m.bracket;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// THEME
+// ═══════════════════════════════════════════════════════════════
+let DARK = true;
+
+const THEME_COLORS = {
+  dark: {
+    boardBg:'#08080a', boardFill:'#0c0c0a', gridDot:'#1a1a16', axisText:'#c3cdc4',
+    seamLine:'#12182a', boardStroke:'#24241e',
+    mountFill:'#8c4020', mountStroke:'#ff9156', mountHatch:'rgba(245,149,99,.28)',
+    slotCorner:'#0c0800', slotMount:'#120a00', slotStd:'#06101a', slotRing:'#706010',
+    connFill:'#f6f5ed',
+    hlFill:'rgba(255,255,255,.08)', hlStroke:'rgba(255,255,255,.7)',
+    rearBg:'#050506', rearFill:'#0a0a08', rearGrid:'#111110', rearAxis:'#252520', rearStroke:'#1e1e1a',
+    cornerBrFill:'#1c1005', cornerBrStroke:'#c09030', cornerDot:'#d4a050', cornerRing:'#806010', cornerLbl:'#c09030',
+    sideFill:'#101830', sideStroke:'#305090', sideDash:'#3a5898', sideDot:'#6090b8', sideLbl:'#405090',
+    topbotFill:'#0c1422', topbotStroke:'#1e4870', topbotDash:'#2a5888', topbotDot:'#5090c0', topbotLbl:'#3060a0',
+    midFill:'#0e1420', midStroke:'#263040', midDot:'#3a5060', midLbl:'#405060',
+    RF:{corner:'#4c3920',topbot:'#294b3a',side:'#294360',std:'#303d39',mount:'#8c4020'},
+    RB:{corner:'#d9a25a',topbot:'#7aaf87',side:'#749bc0',std:'#799587',mount:'#ff9156'},
+    RT:{corner:'#f8d494',topbot:'#bbe1c0',side:'#b6d4ed',std:'#d3e8dd',mount:'#ffbf98'},
+    bomConn:'#200e06', bomConnBdr:'#e55c25',
+    bomMountDist:'#0c1018', bomMountDistBdr:'#384858',
+    mountRows:{corner:{f:'#1c1005',bdr:'#c09030'},side:{f:'#0e1828',bdr:'#3060a0'},topbot:{f:'#0a1220',bdr:'#1e4878'},mid:{f:'#0a1018',bdr:'#283848'}},
+    catMountBg:'#0a0e14',
+    catMountCols:{corner:'#c09030',side:'#4070b0',topbot:'#305878',mid:'#283848'},
+    svgConnFill:'#200e06', svgConnStroke:'#e55c25', svgConnLine:'#3a1006', svgConnBar:'#180804',
+    pSlotCorner:'#0c0800', pSlotStd:'#06101a',
+  },
+  light: {
+    boardBg:'#e8e6e0', boardFill:'#f8f7f4', gridDot:'#c8c6c0', axisText:'#525d54',
+    seamLine:'#c0beb8', boardStroke:'#b0aaa0',
+    mountFill:'#ff955f', mountStroke:'#bc4916', mountHatch:'rgba(159,58,9,.14)',
+    slotCorner:'#e8d8b0', slotMount:'#983511', slotStd:'#a2b3ad', slotRing:'#a09030',
+    connFill:'#252b27',
+    hlFill:'rgba(0,0,0,.06)', hlStroke:'rgba(0,0,0,.6)',
+    rearBg:'#e8e6e0', rearFill:'#f0eee8', rearGrid:'#d8d6d0', rearAxis:'#a0988c', rearStroke:'#b0aaa0',
+    cornerBrFill:'#ff955f', cornerBrStroke:'#b94a19', cornerDot:'#c09030', cornerRing:'#a08020', cornerLbl:'#8a6818',
+    sideFill:'#a9c7df', sideStroke:'#4a7395', sideDash:'#4060a0', sideDot:'#3050a0', sideLbl:'#2a4888',
+    topbotFill:'#bcdcc5', topbotStroke:'#4e8362', topbotDash:'#2a5888', topbotDot:'#2050a0', topbotLbl:'#1c3868',
+    midFill:'#d8e0e8', midStroke:'#405060', midDot:'#405060', midLbl:'#384858',
+    RF:{corner:'#efd399',topbot:'#bcdcc5',side:'#a9c7df',std:'#e2e8e4',mount:'#ff955f'},
+    RB:{corner:'#a27937',topbot:'#4e8362',side:'#4a7395',std:'#667d74',mount:'#bc4916'},
+    RT:{corner:'#6a4810',topbot:'#1a5020',side:'#1c3868',std:'#1a3458',mount:'#7a5810'},
+    bomConn:'#f8e0c0', bomConnBdr:'#d04e18',
+    bomMountDist:'#e0e4e8', bomMountDistBdr:'#607080',
+    mountRows:{corner:{f:'#f0e0c0',bdr:'#b08030'},side:{f:'#d0daf0',bdr:'#3060a0'},topbot:{f:'#d0e0f0',bdr:'#1e4878'},mid:{f:'#d8e0e8',bdr:'#405060'}},
+    catMountBg:'#e8eaf0',
+    catMountCols:{corner:'#b08030',side:'#3060a0',topbot:'#305878',mid:'#405060'},
+    svgConnFill:'#f8e0c0', svgConnStroke:'#d04e18', svgConnLine:'#e8c8a0', svgConnBar:'#f0d0a0',
+    pSlotCorner:'#e8d8b0', pSlotStd:'#80988a',
+  }
+};
+
+function TC(){ return THEME_COLORS[DARK?'dark':'light']; }
+
+function toggleTheme(){
+  DARK=!DARK;
+  document.documentElement.dataset.theme = DARK ? 'dark' : 'light';
+  updateToolLabels();
+  saveSetting('skadis-theme',DARK?'dark':'light');
+  go();
+}
+
+let _variantInitialized = false;
+function setVariant(key, options={}) {
+  if (key === 'mixed' && !options.skipGate && !window.SKADISAccount?.isPremium?.()) {
+    window.SKADISAccount?.requirePremium?.().then(ok => { if (ok) setVariant('mixed', {skipGate:true}); });
+    return;
+  }
+  if (!VARIANTS[key]) return;
+  if (key === 'mixed') {
+    document.getElementById('printer-fit-panel').hidden = false;
+    renderPrinterProfile();
+    updatePrinterProfile(false);
+    if (document.getElementById('vb-mixed').disabled || !MIXED_TIERS.some(id=>TIER_INFO.some(tier=>tier.id===id))) return;
+  } else if (document.getElementById('printer-fit-panel')) {
+    document.getElementById('printer-fit-panel').hidden = true;
+  }
+  const prev = VARK;
+  VARK = key;
+  MAX = VARIANTS[key].max;
+  if(!options.preserveSetting) saveSetting('skadis-variant', VARK);
+  document.querySelectorAll('.variants .var-btn').forEach(b => {
+    const active = b.id === 'vb-' + key;
+    b.classList.toggle('on', active);
+    b.setAttribute('aria-pressed', String(active));
+  });
+  updateVariantHint();
+  if (_variantInitialized && prev !== key) {
+    EXCL.x.clear(); EXCL.y.clear(); EXCL.p.clear();
+    saveExclusions();
+  }
+  _variantInitialized = true;
+  go();
+}
+function updateVariantHint() {
+  const index={mini:0,standard:1,xl:2}[VARK];
+  document.getElementById('varHint').textContent=VARK==='mixed'?t('mixedModeHint',VARIANTS.mixed.max*40):t('varHints')[index];
+}
+
+function resetExclAndGo() {
+  EXCL.x.clear(); EXCL.y.clear(); EXCL.p.clear();
+  saveExclusions();
+  go();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════════════════════════
+const S = 40; // mm per cell
+let MAX = 4;  // max cells per module — updated by setVariant()
+let VARK = 'mini'; // current variant key
+
+const DENS = [
+  {h:4,  v:3,  label:'~160×120mm'},
+  {h:7,  v:5,  label:'~280×200mm'},
+  {h:10, v:7,  label:'~400×280mm'},
+  {h:15, v:10, label:'~600×400mm'},
+  {h:20, v:15, label:'~800×600mm'},
+];
+
+// ─── Plate numbers per variant (verified from 3mf metadata) ───
+const MINI_FILE = {
+  name:'SKADIS_modular_board_3.0_mini_comp.3mf',
+  std:{
+    '40x40':'01','40x80':'02','40x120':'03','40x160':'04',
+    '80x40':'05','80x80':'06','80x120':'07','80x160':'08',
+    '120x40':'09','120x80':'10','120x120':'11','120x160':'12',
+    '160x40':'13','160x80':'14','160x120':'15','160x160':'16',
+  },
+  topbot:{'40x40':'17','80x40':'18','120x40':'19','160x40':'20'},
+  side:{'40x40':'21','40x80':'22','40x120':'23','40x160':'24'},
+  corner_tl:'25', corner_tr:'27', connector:'26',
+};
+const STD_FILE = {
+  name:'SKADIS_modular_board_3.0_standard_comp.3mf',
+  std:{
+    '40x200':'01','40x240':'02','80x200':'03','80x240':'04',
+    '120x200':'05','120x240':'06','160x200':'07','160x240':'08',
+    '200x40':'09','200x80':'10','200x120':'11','200x160':'12',
+    '200x200':'13','200x240':'14','240x40':'15','240x80':'16',
+    '240x120':'17','240x160':'18','240x200':'19','240x240':'20',
+  },
+  topbot:{'200x40':'21','240x40':'22'},
+  side:{'40x200':'23','40x240':'24'},
+  corner_tl:'26', corner_tr:'27', connector:'25',
+};
+const XL_FILE = {
+  name:'SKADIS_modular_board_3.0_XL_comp.3mf',
+  std:{
+    '40x280':'01','40x320':'02','80x280':'03','80x320':'04',
+    '120x280':'05','120x320':'06','160x280':'07','160x320':'08',
+    '200x280':'09','200x320':'10','240x280':'11','240x320':'12',
+    '280x40':'13','280x80':'14','280x120':'15','280x160':'16',
+    '280x200':'17','280x240':'18','280x280':'19','280x320':'20',
+    '320x40':'21','320x80':'22','320x120':'23','320x160':'24',
+    '320x200':'25','320x240':'26','320x280':'27','320x320':'28',
+  },
+  topbot:{'280x40':'31','320x40':'32'},
+  side:{'40x280':'29','40x320':'30'},
+  corner_tl:'34', corner_tr:'35', connector:'33',
+};
+
+const VARIANTS = {
+  mini:     {max:4, connPerSheet:25, files:[MINI_FILE]},
+  standard: {max:6, connPerSheet:25, files:[MINI_FILE, STD_FILE]},
+  xl:       {max:8, connPerSheet:50, files:[MINI_FILE, STD_FILE, XL_FILE]},
+  mixed:    {max:8, connPerSheet:50, files:[MINI_FILE, STD_FILE, XL_FILE]},
+};
+
+// Áreas úteis publicadas pelos fabricantes; confira o perfil da máquina antes de imprimir.
+const PRINTER_MODELS = [
+  {id:'a1mini',name:'Bambu Lab A1 mini',x:180,y:180},
+  {id:'ender3v3se',name:'Creality Ender-3 V3 SE',x:220,y:220},
+  {id:'k1',name:'Creality K1',x:220,y:220},
+  {id:'a1',name:'Bambu Lab A1',x:256,y:256},
+  {id:'p1s',name:'Bambu Lab P1S',x:256,y:256},
+  {id:'k1max',name:'Creality K1 Max',x:300,y:300},
+  {id:'custom',name:'custom'}
+];
+const TIER_INFO = [
+  {id:'mini',size:160,label:'tierMini',file:MINI_FILE,max:4},
+  {id:'standard',size:240,label:'tierStandard',file:STD_FILE,max:6},
+  {id:'xl',size:320,label:'tierXl',file:XL_FILE,max:8},
+];
+let MIXED_TIERS = [];
+function savedPrinter() {
+  try { return JSON.parse(readSetting('skadis-printer') || '{}'); } catch { return {}; }
+}
+function selectedMixedTiers() {
+  try { return JSON.parse(readSetting('skadis-mixed-tiers') || '[]'); } catch { return []; }
+}
+function printerArea() {
+  return {x:Number(document.getElementById('printer-x')?.value)||0,y:Number(document.getElementById('printer-y')?.value)||0};
+}
+function renderPrinterProfile() {
+  const select=document.getElementById('printer-model'), old=savedPrinter();
+  if (!select || select.options.length) return;
+  select.innerHTML=PRINTER_MODELS.map(model=>`<option value="${model.id}">${model.id==='custom'?t('printerCustom'):model.name}</option>`).join('');
+  const model=PRINTER_MODELS.find(item=>item.id===old.model)||PRINTER_MODELS[0];
+  select.value=model.id;
+  document.getElementById('printer-name').value=old.name||'';
+  document.getElementById('printer-x').value=old.x||model.x;
+  document.getElementById('printer-y').value=old.y||model.y;
+  updatePrinterProfile(!old.model);
+}
+function updatePrinterProfile(suggest=false) {
+  const model=PRINTER_MODELS.find(item=>item.id===document.getElementById('printer-model')?.value)||PRINTER_MODELS.at(-1);
+  document.getElementById('printer-name-field').hidden=model.id!=='custom';
+  if(model.id!=='custom') {
+    document.getElementById('printer-x').value=model.x;
+    document.getElementById('printer-y').value=model.y;
+    document.getElementById('printer-x').readOnly=true;
+    document.getElementById('printer-y').readOnly=true;
+  } else {
+    document.getElementById('printer-x').readOnly=false;
+    document.getElementById('printer-y').readOnly=false;
+  }
+  const area=printerArea(), fit=TIER_INFO.filter(tier=>area.x>=tier.size+10&&area.y>=tier.size+10).map(tier=>tier.id);
+  saveSetting('skadis-printer',JSON.stringify({model:model.id,name:model.id==='custom'?document.getElementById('printer-name').value.trim():'',x:area.x,y:area.y}));
+  if(suggest || !MIXED_TIERS.length) MIXED_TIERS=fit;
+  else MIXED_TIERS=MIXED_TIERS.filter(id=>fit.includes(id));
+  if(!MIXED_TIERS.length && fit.length) MIXED_TIERS=[fit[0]];
+  saveSetting('skadis-mixed-tiers',JSON.stringify(MIXED_TIERS));
+  const holder=document.getElementById('mixed-tier-options');
+  if(holder) {
+    holder.innerHTML=TIER_INFO.map(tier=>{
+      const fits=fit.includes(tier.id),checked=MIXED_TIERS.includes(tier.id);
+      return `<label class="mixed-tier ${fits?'':'unavailable'}"><input type="checkbox" value="${tier.id}" ${checked?'checked':''} ${fits?'':'disabled'}><span>${t(tier.label)}</span><small>${t(fits?'tierFit':'tierNoFit')}</small></label>`;
+    }).join('');
+    holder.querySelectorAll('input').forEach(input=>input.addEventListener('change',()=>toggleMixedTier(input.value,input.checked)));
+  }
+  const result=document.getElementById('printer-fit-result');
+  if(result) result.textContent=fit.length?t('printerFitSuggestion',fit.map(id=>t(TIER_INFO.find(t=>t.id===id).label)).join(', ')):t('printerFitNone');
+  applyMixedConfiguration();
+  if(VARK==='mixed') updateVariantHint();
+}
+function toggleMixedTier(id,checked) {
+  const next=new Set(MIXED_TIERS);
+  if(checked) next.add(id); else next.delete(id);
+  if(!next.size) next.add(id);
+  MIXED_TIERS=[...next];
+  saveSetting('skadis-mixed-tiers',JSON.stringify(MIXED_TIERS));
+  updatePrinterProfile(false);
+}
+function applyMixedConfiguration() {
+  const selected=TIER_INFO.filter(tier=>MIXED_TIERS.includes(tier.id));
+  const mixedButton=document.getElementById('vb-mixed');
+  if(!selected.length) {
+    VARIANTS.mixed.max=4;
+    VARIANTS.mixed.connPerSheet=25;
+    VARIANTS.mixed.files=[MINI_FILE];
+    mixedButton.disabled=true;
+    if(VARK==='mixed') {
+      VARK='mini'; MAX=VARIANTS.mini.max; saveSetting('skadis-variant','mini');
+      document.querySelectorAll('.variants .var-btn').forEach(button=>{const active=button.id==='vb-mini';button.classList.toggle('on',active);button.setAttribute('aria-pressed',String(active));});
+      updateVariantHint(); go();
+    }
+    return;
+  }
+  mixedButton.disabled=false;
+  const maxTier=selected.at(-1)||TIER_INFO[0];
+  VARIANTS.mixed.max=maxTier.max;
+  VARIANTS.mixed.connPerSheet=maxTier.id==='xl'?50:25;
+  VARIANTS.mixed.files=TIER_INFO.filter(tier=>tier.max<=maxTier.max).map(tier=>tier.file);
+  if(VARK==='mixed') { MAX=VARIANTS.mixed.max; go(); }
+}
+
+// File 2: SKADIS_modular_board_3_0_mounting.3mf
+const PLATES_MOUNTING = {
+  corner_bracket: '01',  // corner mounts + corner special module
+  side_bracket:   '02',  // side mounts + side special module
+  topbot_bracket: '03',  // top & bottom mounts + topbot special module
+  mid_bracket:    '04',  // mid board mount + mid special module
+  corner_dist:    '05',
+  sideedge_dist:  '06',
+  mid_dist:       '07',
+};
+
+const MOUNTS = {
+  corner: {
+    bracket: 'Corner mounts',           bpl: PLATES_MOUNTING.corner_bracket,
+    dist:    'Corner module distance connector', dpl: PLATES_MOUNTING.corner_dist,
+    specPlate: PLATES_MOUNTING.corner_bracket,
+  },
+  side: {
+    bracket: 'Side mounts',             bpl: PLATES_MOUNTING.side_bracket,
+    dist:    'Side, top & bottom module distance connector', dpl: PLATES_MOUNTING.sideedge_dist,
+    specPlate: PLATES_MOUNTING.side_bracket,
+  },
+  topbot: {
+    bracket: 'Top & bottom mounts',     bpl: PLATES_MOUNTING.topbot_bracket,
+    dist:    'Side, top & bottom module distance connector', dpl: PLATES_MOUNTING.sideedge_dist,
+    specPlate: PLATES_MOUNTING.topbot_bracket,
+  },
+  mid: {
+    bracket: 'Mid board mount',         bpl: PLATES_MOUNTING.mid_bracket,
+    dist:    'Mid board module distance connector', dpl: PLATES_MOUNTING.mid_dist,
+    specPlate: PLATES_MOUNTING.mid_bracket,
+  },
+};
+
+function plateFor(role, wMm, hMm, cornerVariant) {
+  const V = VARIANTS[VARK];
+  // Corners & connectors always come from the highest-tier file
+  if (role === 'corner') {
+    const last = V.files.at(-1);
+    const pl = (cornerVariant === 'TL' || cornerVariant === 'BL') ? last.corner_tl : last.corner_tr;
+    return {plate: pl, file: last.name};
+  }
+  const key = `${wMm}x${hMm}`;
+  for (const f of V.files) {
+    if (f[role] && f[role][key]) return {plate: f[role][key], file: f.name};
+  }
+  return {plate: '??', file: '??'};
+}
+
+function connectorInfo() {
+  const V = VARIANTS[VARK];
+  const last = V.files.at(-1);
+  return {plate: last.connector, file: last.name, perSheet: V.connPerSheet};
+}
+
+// Associa os módulos Mini e Standard aos STL locais disponíveis.
+function localStandardModel(role, w, h) {
+  let name = '';
+  if (role === 'corner') return null;
+  if (role === 'topbot' && h === 40 && w >= 200) name = `${w}x40 UP-DOWN.stl`;
+  else if (role === 'side' && w === 40 && h >= 200) name = `40x${h} LEFT-RIGTH.stl`;
+  else if (role === 'std' && h === 40 && w >= 200) name = `${w}x40 MID.stl`;
+  else if (role === 'std' && w === 40 && h >= 200) name = `40x${h} MID.stl`;
+  else name = `${w}x${h}.stl`;
+  const path = `models/Standard/${name}`;
+  return window.MODEL_PRINT_ESTIMATES?.[path] ? {path, ...window.MODEL_PRINT_ESTIMATES[path]} : null;
+}
+function localPartModel(role, w, h) {
+  let path = null;
+  if (role === 'corner') path = 'models/Mini/40x40 EDGE.stl';
+  else if (w <= 160 && h <= 160) {
+    let name = `${w}x${h}.stl`;
+    if (role === 'topbot' && h === 40) name = `${w}x${h} TOP BOTTOM.stl`;
+    else if (role === 'side' && w === 40) name = `${w}x${h} LEFT RIGHT.stl`;
+    else if (role === 'std' && w === 40 && h >= 120) name = `${w}x${h} MID.stl`;
+    path = `models/Mini/${name}`;
+  }
+  if (path && window.MODEL_PRINT_ESTIMATES?.[path]) return {path, ...window.MODEL_PRINT_ESTIMATES[path]};
+  return localStandardModel(role, w, h);
+}
+function localConnectorModel() {
+  const path = 'models/Conectors/Conector 20x20.stl';
+  return window.MODEL_PRINT_ESTIMATES?.[path] ? {path, ...window.MODEL_PRINT_ESTIMATES[path]} : null;
+}
+// Relaciona cada ponto do planejador ao STL nomeado para o suporte e espaçador correspondente.
+function localMountModel(key) {
+  const files = {
+    corner:{bracket:'Suporte de Canto.stl', spacer:'Espaçador de Canto.stl'},
+    side:{bracket:'Suportes Laterais.stl', spacer:'Espaçador Lateral-Superior-Inferior.stl'},
+    topbot:{bracket:'Suportes Superiores e Inferiores.stl', spacer:'Espaçador Lateral-Superior-Inferior.stl'},
+    mid:{bracket:'Suporte Central.stl', spacer:'Espaçador Central.stl'},
+  }[key];
+  if (!files) return null;
+  const model = name => {
+    const path=`models/Conectors/${name}`;
+    return window.MODEL_PRINT_ESTIMATES?.[path] ? {path,...window.MODEL_PRINT_ESTIMATES[path]} : null;
+  };
+  return {bracket:model(files.bracket),spacer:model(files.spacer)};
+}
+function localFileLink(model) {
+  if (!model) return '';
+  return ` · ~${model.grams.toFixed(2)} g/un. · <a href="${encodeURI(model.path)}" download>${LANG==='pt'?'baixar STL':'download STL'}</a>`;
+}
+function localModelLink(role, w, h) {
+  const model = localPartModel(role, w, h);
+  if (!model) return '';
+  return ` · ~${model.grams.toFixed(2)} g/un. · <a href="${encodeURI(model.path)}" download>${LANG === 'pt' ? 'baixar STL' : 'download STL'}</a>`;
+}
+
+// RF/RB/RT role colors now in THEME_COLORS, accessed via TC().RF etc.
+
+function hkOf(m) {
+  if (m.role === 'mount') return `mount_${m.mountKey}`;
+  return `${m.role}|${m.wC*S}|${m.hC*S}`;
+}
+
+let G = null; // global state
+let HK = null;  // board highlight key
+let MHK = null; // mount highlight key
+let EXCL = {x:new Set(), y:new Set(), p:new Set()}; // excluded mount columns / rows / individual points "x,y"
+let EXCL_MODE = 'off'; // 'off' | 'col' | 'row' | 'pt'
+
+function setExclMode(m) {
+  EXCL_MODE = m;
+  ['off','col','row','pt'].forEach(k => {
+    const el = document.getElementById('em-'+k);
+    if (el) {
+      el.classList.toggle('on', k === m);
+      el.setAttribute('aria-pressed', String(k === m));
+    }
+  });
+  if (m !== 'off') {
+    closeBoardHover();
+    showTab('board');
+    if (compact.matches) document.querySelector('main').scrollIntoView({block:'start'});
+  }
+  updateModeLabel();
+  // Crosshair cursor on board canvas when active
+  const cvs = document.getElementById('cvs');
+  if (cvs) cvs.style.cursor = m === 'off' ? '' : 'crosshair';
+}
+
+function clearExclusions() {
+  EXCL.x.clear(); EXCL.y.clear(); EXCL.p.clear();
+  saveExclusions();
+  go();
+}
+function saveExclusions() {
+  saveSetting('skadis-excl', JSON.stringify({x:[...EXCL.x], y:[...EXCL.y], p:[...EXCL.p]}));
+}
+function loadExclusions() {
+  try {
+    const s = JSON.parse(readSetting('skadis-excl') || '{"x":[],"y":[],"p":[]}');
+    EXCL.x = new Set(s.x || []);
+    EXCL.y = new Set(s.y || []);
+    EXCL.p = new Set(s.p || []);
+  } catch(e) { EXCL.x = new Set(); EXCL.y = new Set(); EXCL.p = new Set(); }
+}
+window.getPlannerSnapshot = function() {
+  return {
+    version: 1,
+    variant: VARK,
+    printer: VARK==='mixed'?savedPrinter():null,
+    mixedTiers: VARK==='mixed'?[...MIXED_TIERS]:null,
+    widthCm: Number(document.getElementById('width-cm').value),
+    heightCm: Number(document.getElementById('height-cm').value),
+    density: Number(document.getElementById('dens').value),
+    exclusions: {x:[...EXCL.x],y:[...EXCL.y],p:[...EXCL.p]},
+  };
+};
+window.applySavedPlan = function(plan) {
+  if (!plan || plan.version !== 1 || !VARIANTS[plan.variant]) return;
+  const width=Math.max(3,Math.min(150,Math.round(Number(plan.widthCm)*10/S)));
+  const height=Math.max(3,Math.min(150,Math.round(Number(plan.heightCm)*10/S)));
+  const density=Math.max(1,Math.min(5,Math.round(Number(plan.density)||3)));
+  document.getElementById('ws').value=width;
+  document.getElementById('hs').value=height;
+  document.getElementById('dens').value=density;
+  if(plan.printer) {
+    saveSetting('skadis-printer',JSON.stringify(plan.printer));
+    MIXED_TIERS=Array.isArray(plan.mixedTiers)?plan.mixedTiers:selectedMixedTiers();
+    const select=document.getElementById('printer-model');
+    if(select) { select.innerHTML=''; renderPrinterProfile(); select.value=plan.printer.model||'custom'; document.getElementById('printer-x').value=plan.printer.x; document.getElementById('printer-y').value=plan.printer.y; updatePrinterProfile(false); }
+  }
+  setVariant(plan.variant);
+  EXCL={x:new Set(plan.exclusions?.x||[]),y:new Set(plan.exclusions?.y||[]),p:new Set(plan.exclusions?.p||[])};
+  saveExclusions();
+  go();
+};
+window.getPremiumGuidePayload = function(hardware={}) {
+  if(!G)return null;
+  const parts=new Map();
+  const roleNames={corner:t('roleCorner'),topbot:t('roleTopbot'),side:t('roleSide'),std:t('roleStd')};
+  function add(file,plate,name,size,quantity,model){
+    const key=`${file}|${plate}`;
+    if(parts.has(key))parts.get(key).quantity+=quantity;
+    else parts.set(key,{name,size,file:shortFile(file),plate,quantity,modelPath:model?.path||null});
+  }
+  for(const mod of G.lay.mods){
+    if(mod.role==='mount'){
+      const m=MOUNTS[mod.mountKey],models=localMountModel(mod.mountKey);
+      add('SKADIS_modular_board_3.0_mounting.3mf',m.bpl,`${t('legMount')} · ${roleNames[mod.mountKey==='mid'?'std':mod.mountKey]}`,'40 × 40',1,models?.bracket);
+      add('SKADIS_modular_board_3.0_mounting.3mf',m.dpl,`${t('spacers')} · ${mountName(mod.mountKey,true)}`,'',1,models?.spacer);
+      continue;
+    }
+    const w=mod.wC*S,h=mod.hC*S,pf=plateFor(mod.role,w,h,mod.variant);
+    const model=localPartModel(mod.role,w,h);
+    add(pf.file,pf.plate,`${roleNames[mod.role]||roleNames.std}${mod.role==='corner'?` · ${mod.variant}`:''}`,`${w} × ${h}`,1,model);
+  }
+  const ci=connectorInfo();
+  add(ci.file,ci.plate,t('connectorName'),'20 × 20',G.bom.connCnt,localConnectorModel());
+  return {
+    version:1,variant:VARK,language:LANG==='en'?'en':'pt',widthMm:G.wC*S,heightMm:G.hC*S,density:document.getElementById('dv').textContent,
+    modules:G.lay.mods.map(m=>({x:m.x,y:m.y,w:m.wC,h:m.hC,role:m.role})),
+    points:G.pts.map(p=>({x:p.x,y:p.y,type:roleNames[p.key==='mid'?'std':p.key]||t('roleStd'),bracketPlate:MOUNTS[p.key].bpl,spacerPlate:MOUNTS[p.key].dpl})),
+    parts:[...parts.values()],images:[],hardware,
+  };
+};
+function removeExclX(v){ EXCL.x.delete(v); saveExclusions(); go(); }
+function removeExclY(v){ EXCL.y.delete(v); saveExclusions(); go(); }
+function removeExclP(k){ EXCL.p.delete(k); saveExclusions(); go(); }
+
+function redrawBoard() {
+  if (!G) return;
+  drawBoard(G.wC, G.hC, G.lay, G.pts);
+}
+function redrawMount() {
+  if (!G) return;
+  drawMount(G.wC, G.hC, G.lay, G.pts);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MOUNT POINTS
+// ═══════════════════════════════════════════════════════════════
+function pickBounds(bounds, total, gap) {
+  const s = new Set([0, total]);
+  let last = 0;
+  while (last < total) {
+    const cands = bounds.filter(b => b > last && b <= last + gap);
+    if (!cands.length) { const n = bounds.find(b => b > last); if (n!=null){s.add(n);last=n;}else break; }
+    else { const best = Math.max(...cands); s.add(best); last = best; }
+  }
+  return [...s].sort((a,b)=>a-b);
+}
+
+function computeMountPts(wC, hC, maxH, maxV) {
+  const colAll = allBounds(wC, MAX);
+  const rowAll = allBounds(hC, MAX);
+  const xPts = pickBounds(colAll, wC, maxH);
+  const yPts = pickBounds(rowAll, hC, maxV);
+  // Drop stale exclusions (positions no longer present after density / size change)
+  for (const v of [...EXCL.x]) if (!xPts.includes(v)) EXCL.x.delete(v);
+  for (const v of [...EXCL.y]) if (!yPts.includes(v)) EXCL.y.delete(v);
+  const xSet = new Set(xPts), ySet = new Set(yPts);
+  for (const k of [...EXCL.p]) {
+    const [px,py] = k.split(',').map(Number);
+    if (!xSet.has(px) || !ySet.has(py)) EXCL.p.delete(k);
+  }
+  const pts = [];
+  for (const x of xPts) for (const y of yPts) {
+    if (EXCL.x.has(x) || EXCL.y.has(y) || EXCL.p.has(`${x},${y}`)) continue;
+    // Skip "dead" positions one cell from a board corner — the row/col one cell
+    // away from the edge is occupied by topbot/side border modules and can't
+    // host an additional mount cell. Without this filter pickBounds may pick
+    // y=hC-1 or x=wC-1 (especially with MAX=6 / MAX=8 sets) which produces a
+    // phantom row of mid-mounts overlapping the border row.
+    const oL=x===0,oR=x===wC,oT=y===0,oB=y===hC;
+    const isCorner=(oL||oR)&&(oT||oB);
+    const isEdge=!isCorner&&(oL||oR||oT||oB);
+    if (!isCorner) {
+      if (oL||oR) { if (y === 1 || y === hC-1) continue; }
+      else if (oT||oB) { if (x === 1 || x === wC-1) continue; }
+      else if (x === 1 || x === wC-1 || y === 1 || y === hC-1) continue;
+    }
+    const dir=isEdge?(oT||oB?'topbot':'side'):null;
+    const key=isCorner?'corner':isEdge?dir:'mid';
+    pts.push({x,y,key});
+  }
+  return {pts, xPts, yPts};
+}
+
+function allBounds(total, step) {
+  const b = new Set([0, total, 1, total-1]);
+  let p = 1;
+  const inner = total - 2;
+  let rem = inner;
+  while (rem > 0) { const s = Math.min(rem, step); p += s; b.add(p); rem -= s; }
+  return [...b].sort((a,b)=>a-b);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// LAYOUT — mount-aware: special 40×40 cells at each mount position
+// ═══════════════════════════════════════════════════════════════
+function segsWithMountCells(total, mountPositions, maxStep) {
+  // Ensure 1-cell segments at each mount position
+  const forced = new Set([0, total]);
+  for (const m of mountPositions) {
+    if (m >= 0 && m < total)   forced.add(m);
+    if (m > 0  && m+1 <= total) forced.add(m+1);
+  }
+  const breaks = [...forced].sort((a,b)=>a-b);
+  const result = [];
+  for (let i = 0; i < breaks.length-1; i++) {
+    const from=breaks[i], to=breaks[i+1], span=to-from;
+    let rem=span, pos=from;
+    if (VARK === 'mixed') {
+      const count=Math.ceil(span/maxStep), base=Math.floor(span/count), extra=span%count;
+      for (let j=0;j<count;j++) { const size=base+(j<extra?1:0); result.push({start:pos,size}); pos+=size; }
+    } else {
+      while (rem > 0) { const s=Math.min(rem,maxStep); result.push({start:pos,size:s}); pos+=s; rem-=s; }
+    }
+  }
+  return result;
+}
+
+function borderMtInner(pts, side, wC, hC, innerLen) {
+  let filtered;
+  if (side === 'left')   filtered = pts.filter(p => p.x===0   && p.y>0 && p.y<hC).map(p => p.y-1);
+  if (side === 'right')  filtered = pts.filter(p => p.x===wC  && p.y>0 && p.y<hC).map(p => p.y-1);
+  if (side === 'top')    filtered = pts.filter(p => p.y===0   && p.x>0 && p.x<wC).map(p => p.x-1);
+  if (side === 'bottom') filtered = pts.filter(p => p.y===hC  && p.x>0 && p.x<wC).map(p => p.x-1);
+  return (filtered || []).filter(v => v >= 0 && v < innerLen);
+}
+
+function computeLayout(wC, hC, pts) {
+  const iW = wC - 2, iH = hC - 2;
+  const mods = [];
+
+  // Helper: is there a mount point at this exact board-edge position?
+  const hasMountAt = (x, y) => pts.some(p => p.x===x && p.y===y);
+
+  //  CORNERS  corner mount (.01) OR corner module (.25/27)
+  const cornerDefs = [
+    {x:0,    y:0,    v:'TL', mx:0,  my:0 },
+    {x:wC-1, y:0,    v:'TR', mx:wC, my:0 },
+    {x:0,    y:hC-1, v:'BL', mx:0,  my:hC},
+    {x:wC-1, y:hC-1, v:'BR', mx:wC, my:hC},
+  ];
+  for (const c of cornerDefs) {
+    const isMount = hasMountAt(c.mx, c.my);
+    mods.push({x:c.x, y:c.y, wC:1, hC:1,
+      role: isMount ? 'mount' : 'corner',
+      mountKey: isMount ? 'corner' : null,
+      variant: c.v});
+  }
+
+  //  BORDER SIDES  side mount (.02) OR side module (.2124)
+  if (iH > 0) {
+    const leftMt  = borderMtInner(pts,'left',  wC,hC,iH);
+    const rightMt = borderMtInner(pts,'right', wC,hC,iH);
+    for (const seg of segsWithMountCells(iH, leftMt,  MAX)) {
+      const isMount = leftMt.includes(seg.start) && seg.size===1;
+      mods.push({x:0,    y:1+seg.start, wC:1, hC:seg.size,
+        role: isMount ? 'mount' : 'side', mountKey: isMount ? 'side' : null});
+    }
+    for (const seg of segsWithMountCells(iH, rightMt, MAX)) {
+      const isMount = rightMt.includes(seg.start) && seg.size===1;
+      mods.push({x:wC-1, y:1+seg.start, wC:1, hC:seg.size,
+        role: isMount ? 'mount' : 'side', mountKey: isMount ? 'side' : null});
+    }
+  }
+
+  //  BORDER TOP/BOTTOM  top/bot mount (.03) OR top/bot module (.1720)
+  if (iW > 0) {
+    const topMt = borderMtInner(pts,'top',    wC,hC,iW);
+    const botMt = borderMtInner(pts,'bottom', wC,hC,iW);
+    for (const seg of segsWithMountCells(iW, topMt, MAX)) {
+      const isMount = topMt.includes(seg.start) && seg.size===1;
+      mods.push({x:1+seg.start, y:0,    wC:seg.size, hC:1,
+        role: isMount ? 'mount' : 'topbot', mountKey: isMount ? 'topbot' : null});
+    }
+    for (const seg of segsWithMountCells(iW, botMt, MAX)) {
+      const isMount = botMt.includes(seg.start) && seg.size===1;
+      mods.push({x:1+seg.start, y:hC-1, wC:seg.size, hC:1,
+        role: isMount ? 'mount' : 'topbot', mountKey: isMount ? 'topbot' : null});
+    }
+  }
+
+  //  CENTER  mid board mount (.04) OR standard module (.0116)
+  if (iW > 0 && iH > 0) {
+    const innerX = pts.filter(p=>p.x>0&&p.x<wC&&p.y>0&&p.y<hC).map(p=>p.x-1);
+    const innerY = pts.filter(p=>p.x>0&&p.x<wC&&p.y>0&&p.y<hC).map(p=>p.y-1);
+    const colSegs = segsWithMountCells(iW, innerX, MAX);
+    const rowSegs = segsWithMountCells(iH, innerY, MAX);
+    for (const rs of rowSegs) for (const cs of colSegs) {
+      // A single excluded point may still share both axes with active mounts.
+      const isMount = cs.size===1 && rs.size===1 && hasMountAt(1+cs.start, 1+rs.start);
+      mods.push({x:1+cs.start, y:1+rs.start, wC:cs.size, hC:rs.size,
+        role: isMount ? 'mount' : 'std', mountKey: isMount ? 'mid' : null});
+    }
+  }
+
+  // ── CONNECTOR GRID — only at ACTUAL module boundary intersections
+  // Collect real column and row boundaries from the placed modules
+  const realColB = new Set();
+  const realRowB = new Set();
+  for (const m of mods) {
+    realColB.add(m.x);
+    realColB.add(m.x + m.wC);
+    realRowB.add(m.y);
+    realRowB.add(m.y + m.hC);
+  }
+  const cbArr = [...realColB].sort((a,b)=>a-b);
+  const rbArr = [...realRowB].sort((a,b)=>a-b);
+  const conns = [];
+  for (const ry of rbArr) for (const cx of cbArr) conns.push({x:cx, y:ry});
+
+  return {mods, conns, colB:cbArr, rowB:rbArr};
+}
+
+// ═══════════════════════════════════════════════════════════════
+// BOM
+// ═══════════════════════════════════════════════════════════════
+function computeBOM(lay, pts) {
+  const mg = {};
+  for (const m of lay.mods) {
+    const eff = m.role === 'mount'
+      ? `mount_${m.mountKey}`
+      : `${m.role}|${m.wC*S}|${m.hC*S}`;
+    if (!mg[eff]) mg[eff] = {role:m.role, wMm:m.wC*S, hMm:m.hC*S, mountKey:m.mountKey||null, n:0};
+    mg[eff].n++;
+  }
+  // Count brackets from actual mount modules in layout (not from pts)
+  const cN = lay.mods.filter(m=>m.role==='mount'&&m.mountKey==='corner').length;
+  const sN = lay.mods.filter(m=>m.role==='mount'&&m.mountKey==='side').length;
+  const tN = lay.mods.filter(m=>m.role==='mount'&&m.mountKey==='topbot').length;
+  const mN = lay.mods.filter(m=>m.role==='mount'&&m.mountKey==='mid').length;
+  const cps = VARIANTS[VARK].connPerSheet;
+  return {groups:Object.values(mg), connCnt:lay.conns.length, connSheets:Math.ceil(lay.conns.length/cps), connPerSheet:cps, cN, sN, tN, mN, total:cN+sN+tN+mN};
+}
+
+function highlightBOMRow(hk) {
+  document.querySelectorAll('.brow[data-hk]').forEach(el => {
+    const active = hk && el.dataset.hk === hk;
+    el.style.background = active ? 'var(--hl-bg)' : '';
+    el.style.outline = active ? '1px solid var(--hl-bd)' : '';
+    if (active && listOpen && !compact.matches) {
+      const rail = document.getElementById('sidebar');
+      const bounds = rail.getBoundingClientRect();
+      const row = el.getBoundingClientRect();
+      if (row.top < bounds.top + 80) rail.scrollTop += row.top - bounds.top - 80;
+      else if (row.bottom > bounds.bottom) rail.scrollTop += row.bottom - bounds.bottom;
+    }
+  });
+}
+
+function highlightBOMMount(mk) {
+  // Highlight all BOM rows with mount_mk key
+  const hk = mk ? `mount_${mk}` : null;
+  highlightBOMRow(hk);
+}
+
+function bomHK(role, wMm, hMm, mountKey) {
+  if (role === 'mount') return 'mount_' + mountKey;
+  return `${role}|${wMm}|${hMm}`;
+}
+
+function shortFile(name) {
+  return name.replace('SKADIS_modular_board_3.0_','').replace('.3mf','');
+}
+
+function renderBOM(b, lay) {
+  const FILE2 = 'SKADIS_modular_board_3.0_mounting.3mf';
+
+  // Regular modules only (no mount replacements)
+  const normals = b.groups
+    .filter(g => g.role !== 'mount')
+    .sort((a,z) => { const O={corner:0,topbot:1,side:2,std:3}; return (O[a.role]??9)-(O[z.role]??9) || z.wMm*z.hMm-a.wMm*a.hMm; });
+
+  // Group modules by source file for multi-file variants
+  const byFile = new Map();
+  const nonCorners = normals.filter(g => g.role !== 'corner');
+  for (const g of nonCorners) {
+    const pf = plateFor(g.role, g.wMm, g.hMm);
+    g._plate = pf.plate; g._file = pf.file;
+    if (!byFile.has(pf.file)) byFile.set(pf.file, []);
+    byFile.get(pf.file).push(g);
+  }
+
+  // Corner modules — always from highest-tier file
+  const cTL = lay.mods.filter(m=>m.role==='corner'&&(m.variant==='TL'||m.variant==='BL')).length;
+  const cTR = lay.mods.filter(m=>m.role==='corner'&&(m.variant==='TR'||m.variant==='BR')).length;
+  const cInfo = cTL > 0 || cTR > 0 ? plateFor('corner',40,40,'TL') : null;
+  if (cInfo) {
+    if (!byFile.has(cInfo.file)) byFile.set(cInfo.file, []);
+  }
+
+  let h = '';
+  // Render each file group
+  for (const [file, items] of byFile) {
+    h += `<div class="bsec">${t('secModules')} · ${shortFile(file)}</div>`;
+    // Corners in this file group
+    if (cInfo && cInfo.file === file) {
+      const plTL = plateFor('corner',40,40,'TL');
+      const plTR = plateFor('corner',40,40,'TR');
+      if (cTL > 0) h += row(TC().RF.corner, TC().RB.corner, cTL, `${t('roleCorner')} 40×40mm`, `40×40×5.2mm · ${t('plate')} ${plTL.plate} · ${t('varTLBL')}${localModelLink('corner',40,40)}`, false, false, 'corner|40|40');
+      if (cTR > 0) h += row(TC().RF.corner, TC().RB.corner, cTR, `${t('roleCorner')} 40×40mm`, `40×40×5.2mm · ${t('plate')} ${plTR.plate} · ${t('varTRBR')}${localModelLink('corner',40,40)}`, false, false, 'corner|40|40');
+    }
+    for (const g of items) {
+      const roleLabel = LANG==='pt'?({topbot:t('roleTopbot'),side:t('roleSide'),std:t('roleStd')}[g.role]||t('roleStd')):({topbot:'Top & bottom module',side:'Side module',std:'Module'}[g.role]??'Module');
+      const hk = `${g.role}|${g.wMm}|${g.hMm}`;
+      h += row(TC().RF[g.role], TC().RB[g.role], g.n, `${roleLabel} ${g.wMm}×${g.hMm}mm`, `${g.wMm}×${g.hMm}×5.2mm · ${t('plate')} ${g._plate}${localModelLink(g.role,g.wMm,g.hMm)}`, false, false, hk);
+    }
+  }
+
+  // ── Connectors
+  const ci = connectorInfo();
+  const localConnector = localConnectorModel();
+  h += `<div class="bsec">${t('secConn')} · ${shortFile(ci.file)} · ${t('plate')} ${ci.plate}</div>`;
+  h += row(TC().bomConn, TC().bomConnBdr, b.connCnt, t('connectorName'), `20×20×3.5mm · ${b.connSheets} ${t('shts')} ${ci.perSheet} ${t('perSheet')}${localConnector ? ` · ~${localConnector.grams.toFixed(2)} g/un. · <a href="${encodeURI(localConnector.path)}" download>${LANG==='pt'?'baixar STL':'download STL'}</a>` : ''}`, true, false, '');
+
+  // ── Mounting
+  h += `<div class="bsec">${t('secMount')} · ${shortFile(FILE2)}</div>`;
+
+  const _mr = TC().mountRows;
+  const mrows = [
+    {key:'corner', n:b.cN, f:_mr.corner.f, bdr:_mr.corner.bdr, isDiam:true},
+    {key:'side',   n:b.sN, f:_mr.side.f,   bdr:_mr.side.bdr},
+    {key:'topbot', n:b.tN, f:_mr.topbot.f, bdr:_mr.topbot.bdr},
+    {key:'mid',    n:b.mN, f:_mr.mid.f,    bdr:_mr.mid.bdr},
+  ];
+
+  for (const r of mrows) {
+    if (!r.n) continue;
+    const M = MOUNTS[r.key];
+    const localMount = localMountModel(r.key);
+    const mountHK = `mount_${r.key}`;
+    const hdrEnter = `onmouseenter="MHK='${r.key}';if(document.getElementById('vmount').classList.contains('on'))redrawMount();highlightBOMMount('${r.key}')"`;
+    const hdrLeave = `onmouseleave="MHK=null;if(document.getElementById('vmount').classList.contains('on'))redrawMount();highlightBOMMount(null)"`;
+    h += `<div style="font-size:11px;color:var(--t2);padding:6px 0 2px;font-weight:500;border-top:1px solid var(--b1);margin-top:2px;cursor:pointer" ${hdrEnter} ${hdrLeave}>${mountName(r.key)} ${t('shGroup',r.n)}</div>`;
+    h += row(r.f, r.bdr, r.n, mountName(r.key), `${t('plate')} ${M.bpl} · mounting.3mf${localFileLink(localMount?.bracket)}`, false, r.isDiam, mountHK);
+    h += row(TC().bomMountDist, TC().bomMountDistBdr, r.n, mountName(r.key,true), `${t('plate')} ${M.dpl} · mounting.3mf${localFileLink(localMount?.spacer)}`, false, false, mountHK);
+  }
+
+  document.getElementById('bom').innerHTML = h;
+}
+
+function renderManualSummary(b, lay, wC, hC) {
+  const matched = b.groups.filter(g => g.role !== 'mount').map(g => ({g, model:localPartModel(g.role,g.wMm,g.hMm)}));
+  const available = matched.filter(x => x.model);
+  const missingQty = matched.filter(x => !x.model).reduce((sum,x) => sum + x.g.n, 0);
+  const connector = localConnectorModel();
+  const connectorGrams = connector ? connector.grams*b.connCnt : 0;
+  const mounts = b.groups.filter(g=>g.role==='mount').map(g=>({g,models:localMountModel(g.mountKey)}));
+  const mountGrams = mounts.reduce((sum,x)=>sum+(x.models?.bracket?.grams||0)*x.g.n+(x.models?.spacer?.grams||0)*x.g.n,0);
+  const mountCovered = mounts.reduce((sum,x)=>sum+x.g.n*(Number(!!x.models?.bracket)+Number(!!x.models?.spacer)),0);
+  const mountMissing = b.total*2-mountCovered;
+  const grams = available.reduce((sum,x) => sum + x.model.grams*x.g.n, 0) + connectorGrams + mountGrams;
+  const coveredQty = available.reduce((sum,x) => sum+x.g.n,0) + (connector?b.connCnt:0) + mountCovered;
+  const totalParts = b.groups.filter(g=>g.role!=='mount').reduce((sum,g)=>sum+g.n,0)+b.connCnt+2*b.total;
+  const missingTotal = missingQty+mountMissing+(connector?0:b.connCnt);
+  const name = LANG === 'pt' ? 'Manual de impressão · SKÅDIS 3.0' : 'Print manual · SKÅDIS 3.0';
+  const coverage = LANG === 'pt'
+    ? `STL local para ${coveredQty} de ${totalParts} peças da lista. ${missingTotal} peça(s) sem modelo local.`
+    : `Local STL files cover ${coveredQty} of ${totalParts} listed parts. ${missingTotal} part(s) have no local model.`;
+  const limitation = LANG === 'pt'
+    ? `${missingTotal ? `${missingTotal} peça(s) ainda não têm STL local.` : 'Todas as peças da lista têm um STL local associado.'} O fatiamento é uma estimativa; o custo depende do preço do filamento e não inclui purga ou perdas.`
+    : `${missingTotal ? `${missingTotal} part(s) still have no local STL.` : 'Every listed part has a local STL associated.'} Slicer values are estimates; cost depends on filament price and excludes purge and waste.`;
+  const infillTip = LANG === 'pt'
+    ? 'Para priorizar resistência em diferentes direções, use o padrão de preenchimento Giroide (Gyroid) no fatiador.'
+    : 'To prioritize strength in different directions, use the Gyroid infill pattern in your slicer.';
+  const lines = available.map(({g,model}) => `<li>${g.n} × ${g.wMm}×${g.hMm} mm — ${(g.n*model.grams).toFixed(1)} g</li>`).join('')
+    + (connector ? `<li>${b.connCnt} × ${LANG==='pt'?'conector':'connector'} 20×20×3,5 mm — ${connectorGrams.toFixed(1)} g</li>` : '')
+    + mounts.map(({g,models})=>[
+      models?.bracket?`<li>${g.n} × ${LANG==='pt'?'suporte':'bracket'} ${mountName(g.mountKey)} — ${(g.n*models.bracket.grams).toFixed(1)} g</li>`:'',
+      models?.spacer?`<li>${g.n} × ${LANG==='pt'?'espaçador':'spacer'} ${mountName(g.mountKey,true)} — ${(g.n*models.spacer.grams).toFixed(1)} g</li>`:''
+    ].join('')).join('');
+  const modelNote = LANG === 'pt'
+    ? 'Suportes e espaçadores foram relacionados às placas do mounting.3mf pelos nomes atualizados. As quantidades acompanham os pontos de fixação do planejamento; confira a orientação das peças antes da montagem.'
+    : 'Brackets and spacers are mapped to mounting.3mf plates using their updated names. Quantities follow the plan’s mounting points; verify part orientation before assembly.';
+  const summary = document.getElementById('manual-summary');
+  summary.innerHTML = `<h2>${name}</h2><p><strong>${wC*S/10} × ${hC*S/10} cm</strong> · ${VARK.toUpperCase()} · ${LANG==='pt'?'Densidade de fixação':'Mounting density'}: ${document.getElementById('dv').textContent}</p><p>${coverage}</p><p><strong>${LANG==='pt'?'Material estimado':'Estimated material'}: ${grams.toFixed(1)} g (${(grams/1000).toFixed(2)} kg)</strong></p><ul>${lines}</ul><p><strong>${LANG==='pt'?'Recomendação de preenchimento':'Infill recommendation'}:</strong> ${infillTip}</p><div class="manual-cost"><label for="filament-price">${LANG==='pt'?'Preço do filamento por kg (R$)':'Filament price per kg (R$)'}</label><input id="filament-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="ex.: 120"><strong id="manual-cost-value"></strong></div><p>${limitation}</p><p>${modelNote}</p>`;
+  const priceInput = document.getElementById('filament-price');
+  try { priceInput.value = localStorage.getItem('skadis-filament-price') || ''; } catch {}
+  const updateCost = () => {
+    const price = Number(priceInput.value);
+    const out = document.getElementById('manual-cost-value');
+    if (priceInput.value && Number.isFinite(price) && price >= 0) {
+      try { localStorage.setItem('skadis-filament-price', String(price)); } catch {}
+      out.textContent = `${LANG==='pt'?'Custo parcial estimado':'Estimated partial cost'}: R$ ${(grams/1000*price).toFixed(2)}`;
+    } else out.textContent = LANG==='pt'?'Informe o preço/kg para calcular o custo parcial.':'Enter price/kg to calculate the partial cost.';
+  };
+  priceInput.addEventListener('input', updateCost);
+  updateCost();
+}
+
+function renderExclusions(xPts, yPts, D) {
+  const list = document.getElementById('exclList');
+  const warn = document.getElementById('exclWarn');
+  const clr  = document.getElementById('exclClear');
+  if (!list) return;
+
+  const xs = [...EXCL.x].sort((a,b)=>a-b);
+  const ys = [...EXCL.y].sort((a,b)=>a-b);
+  const ps = [...EXCL.p].sort();
+  const has = xs.length + ys.length + ps.length;
+  document.getElementById('exclCount').hidden = !has;
+  document.getElementById('exclCount').textContent = has;
+  clr.style.display = has ? 'inline-block' : 'none';
+
+  if (!has) {
+    list.innerHTML = t('exclEmpty');
+  } else {
+    const chip = (label, onClick) =>
+      `<button class="chip" onclick="${onClick}" title="${t('remove')}">${label} ×</button>`;
+    const sect = title => `<div style="font-family:var(--sans);font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.08em;margin-top:6px">${title}</div><div>`;
+    let h = '';
+    if (xs.length) {
+      h += sect(t('exclCols'));
+      for (const x of xs) h += chip(`${x*S}mm`, `removeExclX(${x})`);
+      h += `</div>`;
+    }
+    if (ys.length) {
+      h += sect(t('exclRows'));
+      for (const y of ys) h += chip(`${y*S}mm`, `removeExclY(${y})`);
+      h += `</div>`;
+    }
+    if (ps.length) {
+      h += sect(t('exclPts'));
+      for (const k of ps) {
+        const [px,py] = k.split(',').map(Number);
+        h += chip(`${px*S},${py*S}`, `removeExclP('${k}')`);
+      }
+      h += `</div>`;
+    }
+    list.innerHTML = h;
+  }
+
+  // Sag check: largest gap between consecutive remaining mount X / Y positions
+  // (column/row exclusions only — point exclusions don't shrink the line span)
+  const remX = xPts.filter(v => !EXCL.x.has(v));
+  const remY = yPts.filter(v => !EXCL.y.has(v));
+  let gapX = 0, gapY = 0;
+  for (let i = 1; i < remX.length; i++) gapX = Math.max(gapX, remX[i] - remX[i-1]);
+  for (let i = 1; i < remY.length; i++) gapY = Math.max(gapY, remY[i] - remY[i-1]);
+  // Threshold: 1.5× current density span. Or no remaining mount points at all.
+  const overX = gapX > D.h * 1.5;
+  const overY = gapY > D.v * 1.5;
+  const empty = remX.length < 2 || remY.length < 2;
+  if (empty || overX || overY) {
+    const worst = Math.max(overX ? gapX : 0, overY ? gapY : 0, gapX, gapY) * S;
+    warn.textContent = t('exclWarn', worst);
+    warn.style.display = 'block';
+  } else {
+    warn.style.display = 'none';
+  }
+}
+
+function row(fill, border, n, name, sub, isCircle=false, isDiam=false, hk='') {
+  let sw;
+  if (isDiam)       sw = `<div class="bsw d" style="background:${fill};border:1px solid ${border}"></div>`;
+  else if(isCircle) sw = `<div class="bsw c" style="background:${fill};border:1px solid ${border}"></div>`;
+  else              sw = `<div class="bsw"   style="background:${fill};border:1px solid ${border}"></div>`;
+  const hkAttr = hk ? `data-hk="${hk}"` : '';
+  let enter='', leave='';
+  if (hk) {
+    const isMount = hk.startsWith('mount_');
+    const mk = isMount ? hk.replace('mount_','') : null;
+    const mountTrigger = isMount
+      ? `MHK='${mk}';if(document.getElementById('vmount').classList.contains('on'))redrawMount();`
+      : '';
+    const mountReset = isMount
+      ? `MHK=null;if(document.getElementById('vmount').classList.contains('on'))redrawMount();`
+      : '';
+    enter = `onmouseenter="HK='${hk}';${mountTrigger}redrawBoard();highlightBOMRow('${hk}')"`;
+    leave = `onmouseleave="HK=null;${mountReset}redrawBoard();highlightBOMRow(null)"`;
+  }
+  return `<div class="brow" ${hkAttr} ${enter} ${leave} style="cursor:${hk?'pointer':'default'}">${sw}
+    <div class="bcnt">×${n}</div>
+    <div><div class="bn">${name}</div><div class="bz">${sub}</div></div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DRAW HELPERS
+// ═══════════════════════════════════════════════════════════════
+function rr(ctx,x,y,w,h,r){
+  if(r<=0){ctx.beginPath();ctx.rect(x,y,w,h);return;}
+  ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath();
+}
+function diam(ctx,cx,cy,r){ctx.beginPath();ctx.moveTo(cx,cy-r);ctx.lineTo(cx+r,cy);ctx.lineTo(cx,cy+r);ctx.lineTo(cx-r,cy);ctx.closePath();}
+function csz(wC,hC,maxW,maxH){
+  // Fit the board and its dimension lines to the actual drawing viewport.
+  const fit = Math.min((maxW-68)/wC,(maxH-48)/hC,maxW/(wC+1.8),maxH/(hC+1.6));
+  // Bound the backing store on very large displays, even at high zoom.
+  const cap = 7800 / Math.min(window.devicePixelRatio||1,2);
+  return Math.max(1, Math.min(fit*zoomSteps[zoomIndex], (cap-68)/(wC+1.8), (cap-48)/(hC+1.6)));
+}
+function canvasMaxW(){return Math.max(100, (activeDrawing()?.clientWidth || window.innerWidth)-2);}
+function canvasMaxH(){return Math.max(100, (activeDrawing()?.clientHeight || window.innerHeight)-2);}
+function dimensionLines(ctx,wC,hC,C,MX,MY) {
+  const color = TC().axisText;
+  const fs = Math.min(19, Math.max(11, C*.34));
+  function measure(length, label, offset) {
+    ctx.font = '600 ' + fs + 'px ' + getComputedStyle(document.body).getPropertyValue('--mono');
+    const pad = ctx.measureText(label).width / 2 + 8;
+    if (length < 12) return;
+    ctx.fillStyle = color;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, length / 2, -offset);
+    if (length <= pad*2+12) return;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = .9;
+    ctx.beginPath();
+    for (const end of [0,length]) {
+      ctx.moveTo(end,-offset+4);
+      ctx.lineTo(end,-offset-4);
+      ctx.moveTo(end,-offset);
+      ctx.lineTo(length/2 + (end ? pad : -pad), -offset);
+    }
+    ctx.stroke();
+  }
+  ctx.save();
+  ctx.translate(MX, MY);
+  measure(wC*C, fmt(wC*S), MY*.58);
+  ctx.translate(0,hC*C);
+  ctx.rotate(-Math.PI/2);
+  measure(hC*C, fmt(hC*S), MX*.55);
+  ctx.restore();
+}
+function fmt(mm){
+  const pt=LANG==='pt';
+  if(mm>=1000){let n=(mm/1000).toFixed(2).replace(/\.?0+$/,'');if(pt)n=n.replace('.',',');return n+' m';}
+  if(mm>=100)return Math.round(mm/10)+' cm';
+  return mm+' mm';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FRONT VIEW DRAW
+// ═══════════════════════════════════════════════════════════════
+let boardHoverTimer=null;
+let boardHoverKey=null;
+function closeBoardHover(){
+  clearTimeout(boardHoverTimer);
+  boardHoverTimer=null;
+  const panel=document.getElementById('board-hover');
+  if(panel){panel.hidden=true;panel.dataset.pinned='false';}
+  boardHoverKey=null;
+  if(HK){HK=null;if(G)redrawBoard();highlightBOMRow(null);}
+}
+function scheduleBoardHoverClose(delay=180){
+  clearTimeout(boardHoverTimer);
+  boardHoverTimer=setTimeout(()=>{
+    const panel=document.getElementById('board-hover');
+    if(panel?.matches(':hover')||panel?.dataset.pinned==='true')return;
+    closeBoardHover();
+  },delay);
+}
+function showBoardHover(key,event,title,count,color,stroke,cards){
+  clearTimeout(boardHoverTimer);
+  const panel=document.getElementById('board-hover');
+  const drawing=panel?.parentElement;
+  if(!panel||!drawing)return;
+  if(boardHoverKey!==key){
+    boardHoverKey=key;
+    panel.innerHTML=`<div class="part-hover-head"><i style="--mount-marker:${color};--mount-outline:${stroke}"></i><div><strong>${title}</strong><span>×${count} ${t('previewPlanned')}</span></div><b>3D</b><button type="button" class="part-hover-close" aria-label="${t('closePreview')}">×</button></div><div class="part-hover-parts${cards.length===1?' single':''}">${cards.join('')}</div>`;
+    panel.querySelector('.part-hover-close').addEventListener('click',closeBoardHover);
+  }
+  panel.hidden=false;
+  const rect=drawing.getBoundingClientRect();
+  const gap=14,minLeft=drawing.scrollLeft+8,minTop=drawing.scrollTop+8;
+  const maxLeft=Math.max(minLeft,drawing.scrollLeft+drawing.clientWidth-panel.offsetWidth-8);
+  const maxTop=Math.max(minTop,drawing.scrollTop+drawing.clientHeight-panel.offsetHeight-8);
+  panel.style.left=`${Math.min(maxLeft,Math.max(minLeft,event.clientX-rect.left+drawing.scrollLeft+gap))}px`;
+  panel.style.top=`${Math.min(maxTop,Math.max(minTop,event.clientY-rect.top+drawing.scrollTop+gap))}px`;
+  panel.onmouseenter=()=>clearTimeout(boardHoverTimer);
+  panel.onmouseleave=()=>scheduleBoardHoverClose();
+}
+function showBoardPartHover(hit,event){
+  if(!G)return;
+  const P=TC();
+  if(hit.kind==='connector'){
+    const ci=connectorInfo(),model=localConnectorModel(),count=G.bom.connCnt;
+    showBoardHover('connector',event,t('connectorName'),count,P.connFill,P.boardStroke,[mountCard(t('connectorName'),'20×20×3.5 mm',count,`${t('plate')} ${ci.plate}`,P.connFill,null,model)]);
+    return;
+  }
+  const m=hit.module;
+  if(m.role==='mount'){
+    const key=m.mountKey,models=localMountModel(key),M=MOUNTS[key];
+    const count={corner:G.bom.cN,side:G.bom.sN,topbot:G.bom.tN,mid:G.bom.mN}[key]||0;
+    showBoardHover(`mount-${key}`,event,mountName(key),count,P.mountFill,P.mountStroke,[
+      mountCard(mountName(key),LANG==='pt'?'suporte':'bracket',count,`${t('plate')} ${M.bpl}`,P.mountFill,null,models?.bracket),
+      mountCard(mountName(key,true),LANG==='pt'?'espaçador':'distance connector',count,`${t('plate')} ${M.dpl}`,P.mountFill,null,models?.spacer)
+    ]);
+    return;
+  }
+  const w=m.wC*S,h=m.hC*S;
+  const group=G.bom.groups.find(g=>g.role===m.role&&g.wMm===w&&g.hMm===h);
+  const count=m.role==='corner'?G.bom.groups.filter(g=>g.role==='corner').reduce((n,g)=>n+g.n,0):(group?.n||1);
+  const roleName={corner:t('roleCorner'),topbot:t('roleTopbot'),side:t('roleSide'),std:t('roleStd')}[m.role]||t('roleStd');
+  showBoardHover(`module-${m.role}-${w}x${h}`,event,`${roleName} · ${w}×${h} mm`,count,P.RF[m.role]||P.boardFill,P.RB[m.role]||P.boardStroke,[pCard(w,h,m.role,count)]);
+}
+
+function drawBoard(wC,hC,lay,pts){
+  const P=TC();
+  const cvs=document.getElementById('cvs');
+  const {mods,conns}=lay;
+  const maxW=canvasMaxW(),maxH=canvasMaxH();
+  const C=csz(wC,hC,maxW,maxH),MX=Math.max(34,C*.9),MY=Math.max(24,C*.8);
+  const tiny=C<7,small=C<11,CR=Math.min(C*.16,16);
+
+  const W=wC*C+MX*2,H=hC*C+MY*2;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  cvs.width=W*dpr;cvs.height=H*dpr;cvs.style.width=W+'px';cvs.style.height=H+'px';
+  const ctx=cvs.getContext('2d');ctx.scale(dpr,dpr);
+
+
+  ctx.fillStyle=P.boardFill;rr(ctx,MX,MY,wC*C,hC*C,CR);ctx.fill();
+
+  if(!tiny){ctx.fillStyle=P.gridDot;for(let gx=0;gx<=wC;gx++)for(let gy=0;gy<=hC;gy++){ctx.beginPath();ctx.arc(MX+gx*C,MY+gy*C,.7,0,Math.PI*2);ctx.fill();}}
+
+  dimensionLines(ctx,wC,hC,C,MX,MY);
+
+  ctx.save();rr(ctx,MX,MY,wC*C,hC*C,CR);ctx.clip();
+
+  for(const m of mods){
+    const px=MX+m.x*C,py=MY+m.y*C,pw=m.wC*C,ph=m.hC*C;
+    const role=m.role;
+    const isC=role==='corner', isMt=role==='mount';
+    const br=(isC||isMt)?Math.min(CR*.7,3):0.5;
+
+    ctx.fillStyle = isMt ? P.mountFill : (P.RF[role]||P.boardFill);
+    rr(ctx,px+.5,py+.5,pw-1,ph-1,br); ctx.fill();
+
+    if(isMt){
+      ctx.strokeStyle=P.mountStroke; ctx.lineWidth=Math.max(1.5,Math.min(3,C*.1));
+    } else {
+      ctx.strokeStyle=P.RB[role]||P.boardStroke; ctx.lineWidth=isC?1.1:.5;
+    }
+    rr(ctx,px+.5,py+.5,pw-1,ph-1,br); ctx.stroke();
+
+    // Diagonal hatch on mount modules
+    if(isMt&&!tiny&&pw>=5&&ph>=5){
+      ctx.save();
+      rr(ctx,px+1.5,py+1.5,pw-3,ph-3,Math.max(0,br-1)); ctx.clip();
+      ctx.strokeStyle=P.mountHatch; ctx.lineWidth=0.8;
+      const step=Math.max(3,C*.15);
+      for(let d=-(pw+ph);d<pw+ph;d+=step){
+        ctx.beginPath(); ctx.moveTo(px+d,py); ctx.lineTo(px+d+ph,py+ph); ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // SKADIS slots
+    if(!tiny&&pw>=4&&ph>=4){
+      const hcols=m.wC,hrows=m.hC;
+      ctx.fillStyle=isC?P.slotCorner:isMt?P.slotMount:P.slotStd;
+      for(let c=0;c<hcols;c++)for(let r=0;r<hrows;r++){
+        const hx=px+(c+.5)*(pw/hcols),hy=py+(r+.5)*(ph/hrows);
+        if((isC||isMt)&&hcols===1&&hrows===1){
+          const hr=Math.max(1.5,Math.min(4,C*.11));
+          ctx.beginPath();ctx.arc(hx,hy,hr,0,Math.PI*2);ctx.fill();
+          if(!small){ctx.strokeStyle=P.slotRing;ctx.lineWidth=.55;ctx.beginPath();ctx.arc(hx,hy,hr*1.6,0,Math.PI*2);ctx.stroke();}
+        } else {
+          ctx.beginPath();ctx.ellipse(hx,hy,Math.max(1,pw/hcols*.075),Math.max(1.5,ph/hrows*.13),0,0,Math.PI*2);ctx.fill();
+        }
+      }
+    }
+
+    // Keep dimension labels clear of the slots, even on narrow modules.
+    if (!isMt && !isC && !small) {
+      const lbl = m.wC*S + '×' + m.hC*S;
+      const fs = Math.min(24, Math.max(10,C*.34), ph*.52, (pw-5)/(lbl.length*.62));
+      if (fs >= 9) {
+        ctx.font = '600 '+fs+'px monospace';
+        ctx.textAlign = 'center';
+        const width = ctx.measureText(lbl).width + 5;
+        ctx.fillStyle = P.RF[role];
+        ctx.fillRect(px+(pw-width)/2, py+ph/2-fs*.65, width, fs*1.3);
+        ctx.fillStyle = P.RT[role];
+        ctx.fillText(lbl,px+pw/2,py+ph/2+fs*.34);
+      }
+    }
+  }
+
+  // Seam lines
+  if(!tiny){
+    ctx.setLineDash([1,3]);ctx.strokeStyle=P.seamLine;ctx.lineWidth=.4;
+    for(const x of lay.colB)if(x>0&&x<wC){ctx.beginPath();ctx.moveTo(MX+x*C,MY);ctx.lineTo(MX+x*C,MY+hC*C);ctx.stroke();}
+    for(const y of lay.rowB)if(y>0&&y<hC){ctx.beginPath();ctx.moveTo(MX,MY+y*C);ctx.lineTo(MX+wC*C,MY+y*C);ctx.stroke();}
+    ctx.setLineDash([]);
+  }
+
+  // Highlight overlay
+  if (HK) {
+    ctx.save(); rr(ctx,MX,MY,wC*C,hC*C,CR); ctx.clip();
+    for (const m of mods) {
+      if (hkOf(m) !== HK) continue;
+      const px=MX+m.x*C, py=MY+m.y*C, pw=m.wC*C, ph=m.hC*C;
+      ctx.fillStyle=P.hlFill;
+      rr(ctx,px+.5,py+.5,pw-1,ph-1,1); ctx.fill();
+      ctx.strokeStyle=P.hlStroke;
+      ctx.lineWidth=Math.max(1.5, Math.min(3, C*.1));
+      rr(ctx,px+.5,py+.5,pw-1,ph-1,1); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  ctx.restore();
+
+  ctx.strokeStyle=P.boardStroke;ctx.lineWidth=1.5;rr(ctx,MX,MY,wC*C,hC*C,CR);ctx.stroke();
+
+  // Draw the screw outline behind the connector at a shared intersection.
+  const DR=Math.max(2.5,Math.min(11,C*.25));
+  for(const p of pts){
+    const px=MX+p.x*C,py=MY+p.y*C;
+    ctx.fillStyle='#ff763e';ctx.strokeStyle=P.connFill;ctx.lineWidth=.9;
+    diam(ctx,px,py,DR);ctx.fill();ctx.stroke();
+  }
+  const CR2=Math.max(.9,Math.min(3.6,C*.1));
+  ctx.fillStyle=P.connFill;
+  ctx.strokeStyle=P.boardFill;
+  ctx.lineWidth=.9;
+  for(const c of conns){
+    ctx.beginPath();ctx.arc(MX+c.x*C,MY+c.y*C,CR2,0,Math.PI*2);
+    ctx.fill();
+    if (!small) ctx.stroke();
+  }
+
+  // Ghost markers for excluded mount points (click again to re-enable)
+  if (G && (EXCL.x.size || EXCL.y.size || EXCL.p.size)) {
+    ctx.save();
+    for (const x of G.xPts) for (const y of G.yPts) {
+      if (!(EXCL.x.has(x) || EXCL.y.has(y) || EXCL.p.has(`${x},${y}`))) continue;
+      const px=MX+x*C, py=MY+y*C;
+      ctx.strokeStyle=DARK?'rgba(220,80,80,.55)':'rgba(180,30,30,.55)';
+      ctx.lineWidth=1;
+      ctx.setLineDash([1.5,1.5]);
+      diam(ctx,px,py,DR*.7); ctx.stroke();
+      // small X
+      const xr=DR*.45;
+      ctx.setLineDash([]);
+      ctx.beginPath();
+      ctx.moveTo(px-xr,py-xr); ctx.lineTo(px+xr,py+xr);
+      ctx.moveTo(px+xr,py-xr); ctx.lineTo(px-xr,py+xr);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  document.getElementById('bsz').textContent=`${fmt(wC*S)} × ${fmt(hC*S)}`;
+
+
+  const boardHitAt=e=>{
+    const rect=cvs.getBoundingClientRect();
+    const mx=(e.clientX-rect.left)*(cvs.width/dpr/rect.width);
+    const my=(e.clientY-rect.top)*(cvs.height/dpr/rect.height);
+    const hitModule=m=>{
+      const px=MX+m.x*C,py=MY+m.y*C,pw=m.wC*C,ph=m.hC*C;
+      return mx>=px&&mx<=px+pw&&my>=py&&my<=py+ph;
+    };
+    const mount=mods.find(m=>m.role==='mount'&&hitModule(m));
+    if(mount)return {kind:'module',module:mount};
+    let nearX=null,nearY=null,dx=Infinity,dy=Infinity;
+    for(const x of lay.colB){const d=Math.abs(mx-(MX+x*C));if(d<dx){dx=d;nearX=x;}}
+    for(const y of lay.rowB){const d=Math.abs(my-(MY+y*C));if(d<dy){dy=d;nearY=y;}}
+    const connectorRadius=Math.max(7,Math.min(14,C*.2));
+    if(nearX!==null&&nearY!==null&&Math.hypot(dx,dy)<=connectorRadius)return {kind:'connector'};
+    const module=mods.find(m=>m.role!=='mount'&&hitModule(m));
+    return module?{kind:'module',module}:null;
+  };
+
+  // Canvas hit detection
+  cvs.onmousemove = (e) => {
+    const hit=boardHitAt(e);
+    const found=hit?.kind==='module'?hkOf(hit.module):null;
+    if (found !== HK) {
+      HK = found;
+      redrawBoard();
+      highlightBOMRow(HK);
+    }
+    if(hit)showBoardPartHover(hit,e);
+    else if(boardHoverKey)scheduleBoardHoverClose(100);
+  };
+  cvs.onmouseleave = () => {
+    if(boardHoverKey)scheduleBoardHoverClose();
+    else if (HK) { HK=null; redrawBoard(); highlightBOMRow(null); }
+  };
+
+  // Click → toggle exclusion based on EXCL_MODE
+  cvs.onclick = (e) => {
+    if (EXCL_MODE === 'off') {
+      if(!window.matchMedia('(hover: hover)').matches){
+        const hit=boardHitAt(e);
+        if(hit){
+          const found=hit.kind==='module'?hkOf(hit.module):null;
+          if(found!==HK){HK=found;redrawBoard();highlightBOMRow(found);}
+          showBoardPartHover(hit,e);
+          document.getElementById('board-hover').dataset.pinned='true';
+        }
+      }
+      return;
+    }
+    if (!G) return;
+    const rect = cvs.getBoundingClientRect();
+    const scaleX = cvs.width / dpr / rect.width;
+    const scaleY = cvs.height / dpr / rect.height;
+    const mx = (e.clientX - rect.left) * scaleX;
+    const my = (e.clientY - rect.top)  * scaleY;
+    const HIT = Math.max(12, C*.7);
+    // Snap to the nearest LIVE mount point (in current pts) — avoids snapping to dead positions.
+    let best=null, bestD=HIT*HIT;
+    for (const p of G.pts) {
+      const px=MX+p.x*C, py=MY+p.y*C;
+      const d=(mx-px)*(mx-px)+(my-py)*(my-py);
+      if (d <= bestD) { bestD=d; best={x:p.x,y:p.y}; }
+    }
+    // Fallback: search the full grid (incl. excluded points) so user can re-enable them.
+    if (!best) {
+      let bD=HIT*HIT;
+      for (const x of G.xPts) for (const y of G.yPts) {
+        if (EXCL.x.has(x) || EXCL.y.has(y) || EXCL.p.has(`${x},${y}`)) {
+          const px=MX+x*C, py=MY+y*C;
+          const d=(mx-px)*(mx-px)+(my-py)*(my-py);
+          if (d <= bD) { bD=d; best={x,y}; }
+        }
+      }
+    }
+    if (!best) return;
+    e.preventDefault();
+    if (EXCL_MODE === 'col') {
+      if (EXCL.x.has(best.x)) EXCL.x.delete(best.x); else EXCL.x.add(best.x);
+    } else if (EXCL_MODE === 'row') {
+      if (EXCL.y.has(best.y)) EXCL.y.delete(best.y); else EXCL.y.add(best.y);
+    } else if (EXCL_MODE === 'pt') {
+      const k = `${best.x},${best.y}`;
+      if (EXCL.p.has(k)) EXCL.p.delete(k); else EXCL.p.add(k);
+    }
+    saveExclusions();
+    go();
+  };
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MOUNT REAR VIEW
+// ═══════════════════════════════════════════════════════════════
+let mountHoverTimer=null;
+let mountHoverKey=null;
+function closeMountHover(){
+  clearTimeout(mountHoverTimer);
+  mountHoverTimer=null;
+  const panel=document.getElementById('mount-hover');
+  if(panel){panel.hidden=true;panel.dataset.pinned='false';}
+  mountHoverKey=null;
+  if(MHK){MHK=null;if(G)redrawMount();highlightBOMRow(null);}
+}
+function scheduleMountHoverClose(delay=180){
+  clearTimeout(mountHoverTimer);
+  mountHoverTimer=setTimeout(()=>{
+    const panel=document.getElementById('mount-hover');
+    if(panel?.matches(':hover')||panel?.dataset.pinned==='true')return;
+    closeMountHover();
+  },delay);
+}
+function showMountHover(key,event){
+  clearTimeout(mountHoverTimer);
+  const panel=document.getElementById('mount-hover');
+  const drawing=panel?.parentElement;
+  if(!panel||!drawing||!G)return;
+  if(mountHoverKey!==key){
+    mountHoverKey=key;
+    const models=localMountModel(key),M=MOUNTS[key],P=TC();
+    const count={corner:G.bom.cN,side:G.bom.sN,topbot:G.bom.tN,mid:G.bom.mN}[key]||0;
+    const colors={corner:[P.cornerBrFill,P.cornerBrStroke],side:[P.sideFill,P.sideStroke],topbot:[P.topbotFill,P.topbotStroke],mid:[P.midFill,P.midStroke]}[key];
+    panel.innerHTML=`<div class="part-hover-head"><i style="--mount-marker:${colors[0]};--mount-outline:${colors[1]}"></i><div><strong>${mountName(key)}</strong><span>${count} ${t('mountPts')}</span></div><b>3D</b><button type="button" class="part-hover-close" aria-label="${t('closePreview')}">×</button></div><div class="part-hover-parts">${mountCard(mountName(key),LANG==='pt'?'suporte':'bracket',count,`${t('plate')} ${M.bpl}`,colors[0],null,models?.bracket)}${mountCard(mountName(key,true),LANG==='pt'?'espaçador':'distance connector',count,`${t('plate')} ${M.dpl}`,colors[0],null,models?.spacer)}</div>`;
+    panel.querySelector('.part-hover-close').addEventListener('click',closeMountHover);
+  }
+  panel.hidden=false;
+  const rect=drawing.getBoundingClientRect();
+  const gap=14;
+  const minLeft=drawing.scrollLeft+8;
+  const maxLeft=Math.max(minLeft,drawing.scrollLeft+drawing.clientWidth-panel.offsetWidth-8);
+  const minTop=drawing.scrollTop+8;
+  const maxTop=Math.max(minTop,drawing.scrollTop+drawing.clientHeight-panel.offsetHeight-8);
+  panel.style.left=`${Math.min(maxLeft,Math.max(minLeft,event.clientX-rect.left+drawing.scrollLeft+gap))}px`;
+  panel.style.top=`${Math.min(maxTop,Math.max(minTop,event.clientY-rect.top+drawing.scrollTop+gap))}px`;
+  panel.onmouseenter=()=>clearTimeout(mountHoverTimer);
+  panel.onmouseleave=()=>scheduleMountHoverClose();
+}
+
+function drawMount(wC,hC,lay,pts){
+  const P=TC();
+  const cvs=document.getElementById('cvsm');
+  const maxW=canvasMaxW(),maxH=canvasMaxH();
+  const C=csz(wC,hC,maxW,maxH),MX=Math.max(34,C*.9),MY=Math.max(24,C*.8),CR=Math.min(C*.16,16);
+  const W=wC*C+MX*2,H=hC*C+MY*2;
+  const dpr=Math.min(window.devicePixelRatio||1,2);
+  cvs.width=W*dpr;cvs.height=H*dpr;cvs.style.width=W+'px';cvs.style.height=H+'px';
+  const ctx=cvs.getContext('2d');ctx.scale(dpr,dpr);
+
+  ctx.fillStyle=P.rearFill;rr(ctx,MX,MY,wC*C,hC*C,CR);ctx.fill();
+  if(C>=8){ctx.strokeStyle=P.rearGrid;ctx.lineWidth=.4;const s=C*.3;for(let x=0;x<wC;x++)for(let y=0;y<hC;y++){const cx=MX+(x+.5)*C,cy=MY+(y+.5)*C;ctx.strokeRect(cx-s/2,cy-s/2,s,s);}}
+  dimensionLines(ctx,wC,hC,C,MX,MY);
+  ctx.strokeStyle=P.rearStroke;ctx.lineWidth=1.5;
+  rr(ctx,MX,MY,wC*C,hC*C,CR);ctx.stroke();
+  ctx.save();
+  for(const p of pts){
+    const px=MX+p.x*C,py=MY+p.y*C;const isH=p.key==='topbot';
+    if(p.key==='corner'){
+      const s=Math.min(C*.72,36);
+      ctx.fillStyle=P.cornerBrFill;ctx.strokeStyle=P.cornerBrStroke;ctx.lineWidth=1.3;
+      rr(ctx,px-s/2,py-s/2,s,s,2);ctx.fill();rr(ctx,px-s/2,py-s/2,s,s,2);ctx.stroke();
+      const hr=Math.max(1.5,s*.18);
+      ctx.fillStyle=P.cornerDot;ctx.beginPath();ctx.arc(px,py,hr,0,Math.PI*2);ctx.fill();
+      ctx.strokeStyle=P.cornerRing;ctx.lineWidth=.7;ctx.beginPath();ctx.arc(px,py,hr*1.6,0,Math.PI*2);ctx.stroke();
+    } else if(p.key==='side'||p.key==='topbot'){
+      const sw=isH?C*.64:C*.38,sh=isH?C*.38:C*.64;
+      ctx.fillStyle=isH?P.topbotFill:P.sideFill;ctx.strokeStyle=isH?P.topbotStroke:P.sideStroke;ctx.lineWidth=.9;
+      rr(ctx,px-sw/2,py-sh/2,sw,sh,2);ctx.fill();rr(ctx,px-sw/2,py-sh/2,sw,sh,2);ctx.stroke();
+      ctx.strokeStyle=isH?P.topbotDash:P.sideDash;ctx.lineWidth=.6;ctx.setLineDash([1.5,1.5]);
+      if(isH){ctx.beginPath();ctx.moveTo(px-sw*.24,py);ctx.lineTo(px+sw*.24,py);ctx.stroke();}
+      else{ctx.beginPath();ctx.moveTo(px,py-sh*.24);ctx.lineTo(px,py+sh*.24);ctx.stroke();}
+      ctx.setLineDash([]);
+      ctx.fillStyle=isH?P.topbotDot:P.sideDot;ctx.beginPath();ctx.arc(px,py,Math.max(1.2,Math.min(sw,sh)*.12),0,Math.PI*2);ctx.fill();
+    } else {
+      const s=C*.72,arm=s*.37;
+      ctx.fillStyle=P.midFill;ctx.strokeStyle=P.midStroke;ctx.lineWidth=.7;
+      ctx.beginPath();ctx.rect(px-s/2,py-arm/2,s,arm);ctx.fill();ctx.stroke();
+      ctx.beginPath();ctx.rect(px-arm/2,py-s/2,arm,s);ctx.fill();ctx.stroke();
+      ctx.fillStyle=P.midDot;ctx.beginPath();ctx.arc(px,py,Math.max(1,s*.09),0,Math.PI*2);ctx.fill();
+    }
+  }
+  ctx.restore();
+
+  // Highlight overlay
+  if (MHK) {
+    ctx.save();
+    for (const p of pts) {
+      if (p.key !== MHK) continue;
+      const px=MX+p.x*C, py=MY+p.y*C;
+      const isH=p.key==='topbot';
+      let hw,hh;
+      if (p.key==='corner')      { hw=Math.min(C*.72,36); hh=hw; }
+      else if (p.key==='side')   { hw=C*.38; hh=C*.64; }
+      else if (p.key==='topbot') { hw=C*.64; hh=C*.38; }
+      else                       { hw=C*.72; hh=C*.72; }
+      ctx.fillStyle=P.hlFill;
+      rr(ctx,px-hw/2,py-hh/2,hw,hh,2); ctx.fill();
+      ctx.strokeStyle=P.hlStroke;
+      ctx.lineWidth=Math.max(1.5, Math.min(3, C*.1));
+      rr(ctx,px-hw/2,py-hh/2,hw,hh,2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  const cN=pts.filter(p=>p.key==='corner').length;
+  const sN=pts.filter(p=>p.key==='side').length;
+  const tN=pts.filter(p=>p.key==='topbot').length;
+  const mN=pts.filter(p=>p.key==='mid').length;
+
+  document.getElementById('msz').textContent=`${fmt(wC*S)} × ${fmt(hC*S)}`;
+  document.getElementById('mcnts').innerHTML = t('mountTotal', pts.length, cN, sN, tN, mN);
+
+
+
+  const mountKeyAt=e=>{
+    const rect=cvs.getBoundingClientRect();
+    const mx=(e.clientX-rect.left)*(cvs.width/dpr/rect.width);
+    const my=(e.clientY-rect.top)*(cvs.height/dpr/rect.height);
+    for(const p of pts){
+      const px=MX+p.x*C,py=MY+p.y*C;
+      let hw,hh;
+      if(p.key==='corner'){hw=Math.min(C*.72,36);hh=hw;}
+      else if(p.key==='side'){hw=C*.38;hh=C*.64;}
+      else if(p.key==='topbot'){hw=C*.64;hh=C*.38;}
+      else{hw=C*.72;hh=C*.72;}
+      if(mx>=px-hw/2&&mx<=px+hw/2&&my>=py-hh/2&&my<=py+hh/2)return p.key;
+    }
+    return null;
+  };
+  cvs.onmousemove=e=>{
+    const found=mountKeyAt(e);
+    if(found!==MHK){
+      MHK=found;
+      redrawMount();
+      highlightBOMRow(found?'mount_'+found:null);
+    }
+    if(found)showMountHover(found,e);
+    else if(mountHoverKey)scheduleMountHoverClose(100);
+  };
+  cvs.onclick=e=>{
+    if(window.matchMedia('(hover: hover)').matches)return;
+    const found=mountKeyAt(e);
+    if(!found)return;
+    if(found!==MHK){MHK=found;redrawMount();highlightBOMRow('mount_'+found);}
+    showMountHover(found,e);
+    document.getElementById('mount-hover').dataset.pinned='true';
+  };
+  cvs.onmouseleave=()=>{
+    if(mountHoverKey)scheduleMountHoverClose();
+    else if(MHK){MHK=null;redrawMount();highlightBOMRow(null);}
+  };
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CATALOG
+// ═══════════════════════════════════════════════════════════════
+function renderCatalog(b, pts, lay){
+  const normals=b.groups.filter(g=>g.role!=='mount');
+  const std=normals.filter(g=>g.role==='std').sort((a,z)=>z.wMm*z.hMm-a.wMm*a.hMm);
+  const tb=normals.filter(g=>g.role==='topbot').sort((a,z)=>z.wMm-a.wMm);
+  const sd=normals.filter(g=>g.role==='side').sort((a,z)=>z.hMm-a.hMm);
+  const cr=normals.filter(g=>g.role==='corner');
+
+  let h='';
+  if(std.length){h+=`<div class="cat-h">${t('catModule')}</div><div class="cat-grid">`;for(const g of std)h+=pCard(g.wMm,g.hMm,'std',g.n);h+=`</div>`;}
+  if(tb.length){h+=`<div class="cat-h">${t('catTopbot')}</div><div class="cat-grid">`;for(const g of tb)h+=pCard(g.wMm,g.hMm,'topbot',g.n);h+=`</div>`;}
+  if(sd.length){h+=`<div class="cat-h">${t('catSide')}</div><div class="cat-grid">`;for(const g of sd)h+=pCard(g.wMm,g.hMm,'side',g.n);h+=`</div>`;}
+
+  if(cr.length){
+    const cTL = lay.mods.filter(m=>m.role==='corner'&&(m.variant==='TL'||m.variant==='BL')).length;
+    const cTR = lay.mods.filter(m=>m.role==='corner'&&(m.variant==='TR'||m.variant==='BR')).length;
+    const plTL = plateFor('corner',40,40,'TL');
+    const plTR = plateFor('corner',40,40,'TR');
+    h+=`<div class="cat-h">${t('catCorner')} · ${shortFile(plTL.file)}</div><div class="cat-grid">`;
+    if(cTL>0) h+=pCard(40,40,'corner',cTL,`${t('varTLBL')} · ${t('plate')} ${plTL.plate}`);
+    if(cTR>0) h+=pCard(40,40,'corner',cTR,`${t('varTRBR')} · ${t('plate')} ${plTR.plate}`);
+    h+=`</div>`;
+  }
+
+  const ci = connectorInfo();
+  const localConnector = localConnectorModel();
+  h+=`<div class="cat-h">${t('catConn')} · ${shortFile(ci.file)} · ${t('catConnSheets',b.connSheets)}</div><div class="cat-grid">`;
+  const _P=TC();
+  h+=`<div class="pc"><div class="pcw"><svg width="50" height="50" viewBox="0 0 50 50">
+    <rect x="11" y="11" width="28" height="28" rx="3" fill="${_P.svgConnFill}" stroke="${_P.svgConnStroke}" stroke-width="1"/>
+    <line x1="11" y1="25" x2="39" y2="25" stroke="${_P.svgConnLine}" stroke-width=".5" stroke-dasharray="2,2"/>
+    <line x1="25" y1="11" x2="25" y2="39" stroke="${_P.svgConnLine}" stroke-width=".5" stroke-dasharray="2,2"/>
+    <circle cx="11" cy="11" r="2.5" fill="${_P.svgConnStroke}"/><circle cx="39" cy="11" r="2.5" fill="${_P.svgConnStroke}"/>
+    <circle cx="11" cy="39" r="2.5" fill="${_P.svgConnStroke}"/><circle cx="39" cy="39" r="2.5" fill="${_P.svgConnStroke}"/>
+    <rect x="11" y="41" width="28" height="4" rx="1" fill="${_P.svgConnBar}" stroke="${_P.svgConnStroke}" stroke-width=".5"/>
+  </svg></div>
+  <div class="pcn">${t('connectorName')}</div><div class="pcs">20×20×3.5mm</div>
+  <div class="pcp">${t('plate')} ${ci.plate} · ${ci.perSheet} ${t('perSheet')}${localConnector?` · ~${localConnector.grams.toFixed(2)} g · ${(localConnector.seconds/60).toFixed(0)} min · `:' · '}<a href="models/Conectors/Conector%2020x20.stl" download>${LANG==='pt'?'Baixar STL 20×20':'Download 20×20 STL'}</a></div><div class="pcc">×${b.connCnt}</div></div></div>`;
+
+  h+=`<div class="cat-h">${t('catMountH')}</div>`;
+  h+=`<div class="note" style="margin-bottom:8px">${t('catMountNote')}</div><div class="cat-grid">`;
+  const _mc=TC().catMountCols;
+  const mrows=[{key:'corner',n:b.cN,col:_mc.corner},{key:'side',n:b.sN,col:_mc.side},{key:'topbot',n:b.tN,col:_mc.topbot},{key:'mid',n:b.mN,col:_mc.mid}];
+  const spacerCards=new Map();
+  for(const r of mrows){
+    if(!r.n)continue;
+    const M=MOUNTS[r.key];
+    const local=localMountModel(r.key);
+    h+=mountCard(mountName(r.key),LANG==='pt'?'suporte':'bracket',r.n,`${t('plate')} `+M.bpl,r.col,null,local?.bracket);
+    const spacerKey=local?.spacer?.path||`plate-${M.dpl}`;
+    const spacer=spacerCards.get(spacerKey);
+    if(spacer)spacer.n+=r.n;
+    else spacerCards.set(spacerKey,{name:mountName(r.key,true),n:r.n,plate:M.dpl,model:local?.spacer});
+  }
+  for(const spacer of spacerCards.values())h+=mountCard(spacer.name,LANG==='pt'?'espaçador':'distance connector',spacer.n,`${t('plate')} `+spacer.plate,_mc.mid,null,spacer.model);
+  h+=`</div>`;
+  document.getElementById('catc').innerHTML=h;
+}
+
+const PRINT_PROGRESS_KEY = 'skadis-print-progress-v1';
+function printProgressEntries(b, lay){
+  const entries=[];
+  const corners={};
+  for(const m of lay.mods){
+    if(m.role==='corner'){
+      const variant=m.variant||'corner';
+      const key=`module-corner-${variant}`;
+      corners[key] ||= {key,name:`${t('roleCorner')} · ${variant}`,qty:0,model:localPartModel('corner',40,40)};
+      corners[key].qty++;
+    }
+  }
+  entries.push(...Object.values(corners));
+  for(const g of b.groups.filter(x=>x.role!=='mount'&&x.role!=='corner')){
+    const key=`module-${g.role}-${g.wMm}x${g.hMm}`;
+    const roleName={std:t('roleStd'),side:t('roleSide'),topbot:t('roleTopbot')}[g.role]||t('roleStd');
+    entries.push({key,name:`${roleName} · ${g.wMm}×${g.hMm} mm`,qty:g.n,model:localPartModel(g.role,g.wMm,g.hMm)});
+  }
+  entries.push({key:'connector-20x20',name:`${t('connectorName')} · 20×20×3.5 mm`,qty:b.connCnt,model:localConnectorModel()});
+  const mountNames={corner:t('bracketCorner'),side:t('bracketSide'),topbot:t('bracketTopbot'),mid:t('bracketMid')};
+  for(const [key,qty] of [['corner',b.cN],['side',b.sN],['topbot',b.tN],['mid',b.mN]]){
+    if(!qty)continue;
+    const models=localMountModel(key);
+    entries.push({key:`bracket-${key}`,name:`${mountNames[key]} · ${LANG==='pt'?'suporte':'bracket'}`,qty,model:models?.bracket});
+    entries.push({key:`spacer-${key}`,name:`${mountNames[key]} · ${LANG==='pt'?'espaçador':'spacer'}`,qty,model:models?.spacer});
+  }
+  return entries.filter(x=>x.qty>0);
+}
+function mergeProgressByModel(entries){
+  const merged=[],spacers=new Map();
+  for(const item of entries){
+    if(!item.key.startsWith('spacer-')||!item.model?.path){merged.push(item);continue;}
+    const group=spacers.get(item.model.path);
+    if(group){group.qty+=item.qty;group.sourceKeys.push(item.key);}
+    else{
+      const copy={...item,sourceKeys:[item.key]};
+      spacers.set(item.model.path,copy);
+      merged.push(copy);
+    }
+  }
+  for(const item of merged){
+    if(item.sourceKeys?.length>1){
+      const file=item.model.path.split('/').pop().replace(/\.stl$/i,'').toLowerCase().replace(/[^a-z0-9]+/g,'-');
+      item.key=`spacer-model-${file}`;
+    }
+  }
+  return merged;
+}
+function progressStorageKey(entries){
+  const layout=entries.map(x=>`${x.key}:${x.qty}`).join('|');
+  return `${PRINT_PROGRESS_KEY}:${VARK}:${G.wC}x${G.hC}:${layout}`;
+}
+function renderPrintProgress(){
+  if(!G)return;
+  const legacyEntries=printProgressEntries(G.bom,G.lay);
+  const entries=mergeProgressByModel(legacyEntries);
+  const storeKey=progressStorageKey(entries);
+  let saved={};
+  try{saved=JSON.parse(localStorage.getItem(storeKey)||'{}')||{};}catch{}
+  if(!Object.keys(saved).length){
+    try{
+      const legacy=JSON.parse(localStorage.getItem(progressStorageKey(legacyEntries))||'{}')||{};
+      if(Object.keys(legacy).length){
+        saved={...legacy};
+        for(const item of entries)if(item.sourceKeys?.length>1)saved[item.key]=item.sourceKeys.reduce((n,key)=>n+(Number(legacy[key])||0),0);
+        try{localStorage.setItem(storeKey,JSON.stringify(saved));}catch{}
+      }
+    }catch{}
+  }
+  const total=entries.reduce((n,x)=>n+x.qty,0);
+  const done=entries.reduce((n,x)=>n+Math.min(x.qty,Math.max(0,Number(saved[x.key])||0)),0);
+  const pct=total?Math.round(done*100/total):0;
+  const rows=entries.map(x=>{
+    const value=Math.min(x.qty,Math.max(0,Number(saved[x.key])||0));
+    const complete=value===x.qty;
+    const preview=x.model?`<a href="${encodeURI(x.model.path)}" download>${LANG==='pt'?'Baixar STL':'Download STL'}</a>`:'';
+    return `<article class="progress-row${complete?' is-complete':''}">
+      <div class="pc progress-part"><div class="pcw"><span class="model-note">${LANG==='pt'?'Carregando prévia 3D…':'Loading 3D preview…'}</span></div><div class="pcn">${x.name}</div><div class="pcp">${preview||' '}</div><div class="pcc">×${x.qty}</div></div>
+      <div class="progress-row-content"><div class="progress-row-head"><span class="progress-count"><b data-progress-count="${x.key}">${value}</b> ${t('progressOf')} ${x.qty}</span></div>
+      <progress max="${x.qty}" value="${value}" aria-label="${x.name}"></progress>
+      <label>${t('progressInput')}<input type="number" min="0" max="${x.qty}" step="1" value="${value}" inputmode="numeric" data-progress-input="${x.key}" aria-label="${t('progressInput')}: ${x.name}"></label>
+      </div>
+    </article>`;
+  }).join('');
+  document.getElementById('print-progress').innerHTML=`<div class="progress-heading"><div><span class="progress-eyebrow">${fmt(G.wC*S)} × ${fmt(G.hC*S)} mm · ${VARK}</span><h2>${t('progressTitle')}</h2><p>${t('progressHint')}</p></div><button type="button" class="progress-reset" id="progress-reset">${t('progressReset')}</button></div>
+    <section class="progress-summary" aria-live="polite"><div class="progress-summary-copy"><strong><span id="progress-done">${done}</span> / <span id="progress-total">${total}</span></strong><span>${done===total?t('progressComplete'):t('progressDone')}</span></div><progress max="${total||1}" value="${done}" id="progress-total-bar" aria-label="${t('progressTitle')}"></progress><span class="progress-percent" id="progress-percent">${pct}%</span></section>
+    <p class="progress-saved">${t('progressSaved')}</p><div class="progress-list">${rows}</div>`;
+  const root=document.getElementById('print-progress');
+  root.querySelectorAll('[data-progress-input]').forEach(input=>input.addEventListener('input',()=>{
+    const key=input.dataset.progressInput;
+    const value=Math.min(Number(input.max),Math.max(0,Math.floor(Number(input.value)||0)));
+    input.value=value;
+    saved[key]=value;
+    try{localStorage.setItem(storeKey,JSON.stringify(saved));}catch{}
+    const row=input.closest('.progress-row');
+    row.classList.toggle('is-complete',value===Number(input.max));
+    row.querySelector(`[data-progress-count="${key}"]`).textContent=value;
+    row.querySelector('progress').value=value;
+    const current=entries.reduce((n,x)=>n+Math.min(x.qty,Math.max(0,Number(saved[x.key])||0)),0);
+    document.getElementById('progress-done').textContent=current;
+    document.getElementById('progress-total-bar').value=current;
+    document.getElementById('progress-percent').textContent=`${total?Math.round(current*100/total):0}%`;
+    root.querySelector('.progress-summary-copy span:last-child').textContent=current===total?t('progressComplete'):t('progressDone');
+  }));
+  root.querySelector('#progress-reset').addEventListener('click',()=>{try{localStorage.removeItem(storeKey);}catch{} renderPrintProgress();});
+}
+
+function pCard(wMm,hMm,role,n,note=''){
+  const sc=Math.min(46/wMm,38/hMm),pw=wMm*sc,ph=hMm*sc,ox=(50-pw)/2,oy=(42-ph)/2;
+  const hcols=Math.round(wMm/S),hrows=Math.round(hMm/S);
+  let slots='';
+  for(let c=0;c<hcols;c++)for(let r=0;r<hrows;r++){
+    const hx=ox+(c+.5)*(pw/hcols),hy=oy+(r+.5)*(ph/hrows);
+    if(role==='corner'&&hcols===1&&hrows===1)slots+=`<circle cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${Math.max(1.5,Math.min(pw,ph)*.14)}" fill="${TC().pSlotCorner}"/>`;
+    else slots+=`<ellipse cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" rx="${Math.max(.8,pw/hcols*.078)}" ry="${Math.max(1.4,ph/hrows*.14)}" fill="${TC().pSlotStd}"/>`;
+  }
+  const lbl=LANG==='pt'?({corner:t('roleCorner'),topbot:t('roleTopbot'),side:t('roleSide'),std:t('roleStd')}[role]):({corner:'Corner module',topbot:'Top/bot module',side:'Side module',std:'Module'}[role]);
+  // Exact plate number for this specific size
+  const pf = role==='corner' ? null : plateFor(role, wMm, hMm);
+  const plLabel = pf ? `${t('plate')} ${pf.plate} · ${shortFile(pf.file)}${localModelLink(role,wMm,hMm)}` : `${note}${localModelLink(role,wMm,hMm)}`;
+  return `<div class="pc"><div class="pcw"><svg width="50" height="56" viewBox="0 0 50 56">
+    <rect x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" width="${pw.toFixed(1)}" height="${ph.toFixed(1)}" rx="2" fill="${TC().RF[role]}" stroke="${TC().RB[role]}" stroke-width=".8"/>
+    ${slots}<text x="25" y="${(oy+ph+12).toFixed(1)}" font-size="7" fill="${TC().RT[role]}" text-anchor="middle" font-family="monospace">${wMm}×${hMm}</text>
+  </svg></div>
+  <div class="pcn">${lbl}<br>${wMm}\u00d7${hMm} mm</div><div class="pcs">${wMm}\u00d7${hMm}\u00d75.2 mm</div>
+  <div class="pcp">${plLabel}</div><div class="pcc">×${n}</div></div>`;
+}
+function mountCard(name,size,n,plate,col,bdr,model){
+  const bc=bdr||col;
+  return `<div class="pc"><div class="pcw"><svg width="50" height="50" viewBox="0 0 50 50">
+    <rect x="10" y="10" width="30" height="30" rx="3" fill="${TC().catMountBg}" stroke="${col}" stroke-width="1"/>
+    <rect x="16" y="21" width="18" height="8" rx="1" fill="${col}" opacity=".35"/>
+    <circle cx="25" cy="25" r="3.5" fill="none" stroke="${col}" stroke-width="1"/>
+    <circle cx="25" cy="25" r="1.5" fill="${col}" opacity=".7"/>
+  </svg></div>
+  <div class="pcn">${name}</div><div class="pcs">${size}</div>
+  <div class="pcp">${plate}${localFileLink(model)}</div><div class="pcc">×${n}</div></div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// TABS & UPDATE
+// ═══════════════════════════════════════════════════════════════
+const app = document.querySelector('.app');
+const compact = window.matchMedia('(max-width: 940px)');
+const tabs = [...document.querySelectorAll('.tab')];
+const zoomSteps = [.50,.75,1,1.25,1.5,2,2.5,3,4];
+let zoomIndex = 2;
+let listOpen = false;
+
+function showList(open) {
+  listOpen = open;
+  document.getElementById('settings-panel').hidden = open;
+  document.getElementById('list-panel').hidden = !open;
+  const sidebar = document.getElementById('sidebar');
+  sidebar.scrollTop = 0;
+  updateToolLabels();
+  if (compact.matches) sidebar.scrollIntoView({block:'start'});
+  if (!open && !compact.matches) document.getElementById('listbtn').focus();
+}
+
+function updateModeLabel() {
+  const button = document.getElementById('end-excl');
+  button.hidden = EXCL_MODE === 'off';
+  button.querySelector('span').textContent = document.getElementById('em-' + EXCL_MODE).textContent;
+  button.title = t('emOff');
+}
+
+function updateToolLabels() {
+  const focused = app.classList.contains('focused');
+  const theme = document.getElementById('themebtn');
+  theme.querySelector('use').setAttribute('href', DARK ? '#i-sun' : '#i-moon');
+  theme.dataset.label = DARK ? 'themeLight' : 'themeDark';
+  const focus = document.getElementById('focusbtn');
+  focus.dataset.label = focused ? 'leaveFocus' : 'focus';
+  focus.setAttribute('aria-pressed', String(focused));
+  focus.querySelector('use').setAttribute('href', focused ? '#i-min' : '#i-max');
+  const list = document.getElementById('listbtn');
+  list.setAttribute('aria-expanded', String(listOpen));
+  list.querySelector('use').setAttribute('href', listOpen ? '#i-settings' : '#i-list');
+  list.querySelector('.long').textContent = t(listOpen ? 'adjust' : 'printList');
+  list.querySelector('.short').textContent = t(listOpen ? 'settings' : 'list');
+  document.querySelectorAll('[data-label]').forEach(el => {
+    el.setAttribute('aria-label', t(el.dataset.label));
+    if (el.tagName === 'BUTTON') el.title = t(el.dataset.label);
+  });
+  updateModeLabel();
+}
+
+function setCentimeters(field, sliderId) {
+  const slider = document.getElementById(sliderId);
+  const cells = Math.round(field.valueAsNumber * 10 / S);
+  const before = slider.value;
+  if (Number.isFinite(cells)) slider.value = cells;
+  field.value = Number(slider.value) * S / 10;
+  if (slider.value !== before) resetExclAndGo();
+}
+document.querySelectorAll('.unit input').forEach(field => field.addEventListener('keydown', event => {
+  if (event.key === 'Enter') field.blur();
+}));
+
+function toggleFocus() {
+  app.classList.toggle('focused');
+  updateToolLabels();
+  if (compact.matches) window.scrollTo(0,0);
+  redrawView();
+}
+document.addEventListener('keydown', event => {
+  if(event.key!=='Escape')return;
+  closeBoardHover();
+  closeMountHover();
+  if(app.classList.contains('focused'))toggleFocus();
+});
+document.getElementById('exclusion-options').addEventListener('toggle', event => {
+  if (!event.currentTarget.open && EXCL_MODE !== 'off') setExclMode('off');
+});
+
+function activeDrawing() { return document.querySelector('.view.on .drawing'); }
+function redrawView() {
+  if (!G) return;
+  if (document.getElementById('vboard').classList.contains('on')) redrawBoard();
+  if (document.getElementById('vmount').classList.contains('on')) redrawMount();
+}
+function changeZoom(direction) {
+  const viewport = activeDrawing();
+  if (!viewport) return;
+  const x = (viewport.scrollLeft + viewport.clientWidth / 2) / viewport.scrollWidth;
+  const y = (viewport.scrollTop + viewport.clientHeight / 2) / viewport.scrollHeight;
+  zoomIndex = direction === 0 ? 2 : Math.min(zoomSteps.length - 1, Math.max(0, zoomIndex + direction));
+  document.getElementById('scale').textContent = Math.round(zoomSteps[zoomIndex] * 100) + '%';
+  document.getElementById('minus').disabled = zoomIndex === 0;
+  document.getElementById('plus').disabled = zoomIndex === zoomSteps.length - 1;
+  redrawView();
+  viewport.scrollLeft = viewport.scrollWidth * x - viewport.clientWidth / 2;
+  viewport.scrollTop = viewport.scrollHeight * y - viewport.clientHeight / 2;
+}
+tabs.forEach((tab,i) => tab.addEventListener('keydown', event => {
+  const places = {ArrowLeft:(i+tabs.length-1)%tabs.length, ArrowRight:(i+1)%tabs.length, Home:0, End:tabs.length-1};
+  if (!Object.hasOwn(places, event.key)) return;
+  event.preventDefault();
+  const next = tabs[places[event.key]];
+  next.focus();
+  next.click();
+}));
+
+function showTab(name){
+  if(name!=='board')closeBoardHover();
+  if(name!=='mount')closeMountHover();
+  tabs.forEach(tab => {
+    const id = tab.getAttribute('aria-controls');
+    const active = id === 'v' + name;
+    tab.classList.toggle('on', active);
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+    document.getElementById(id).classList.toggle('on', active);
+  });
+  document.querySelector('.zoom').hidden = name === 'cat' || name === 'progress';
+  HK = null;
+  MHK = null;
+  highlightBOMRow(null);
+  if(!G)return;
+  if(name==='board') drawBoard(G.wC,G.hC,G.lay,G.pts);
+  if(name==='mount') drawMount(G.wC,G.hC,G.lay,G.pts);
+  if(name==='cat')   renderCatalog(G.bom, G.pts, G.lay);
+  if(name==='progress') renderPrintProgress();
+}
+
+function go(){
+  closeBoardHover();
+  closeMountHover();
+  const wC=+document.getElementById('ws').value,hC=+document.getElementById('hs').value;
+  const di=+document.getElementById('dens').value-1;
+  saveSetting('skadis-width', wC);
+  saveSetting('skadis-height', hC);
+  saveSetting('skadis-density', di+1);
+  const D=DENS[di];
+
+  document.getElementById('wv').textContent=fmt(wC*S);
+  document.getElementById('hv').textContent=fmt(hC*S);
+  document.getElementById('wh').textContent=wC+' '+t('cells');
+  document.getElementById('hh').textContent=hC+' '+t('cells');
+  document.getElementById('width-cm').value=wC*S/10;
+  document.getElementById('height-cm').value=hC*S/10;
+  document.getElementById('hbadge').textContent = fmt(wC*S)+' × '+fmt(hC*S);
+  for (const [id, value] of [['ws', fmt(wC*S)], ['hs', fmt(hC*S)], ['dens',t('densNames')[di]]]) {
+    const slider = document.getElementById(id);
+    slider.style.setProperty('--value', (slider.value - slider.min) * 100 / (slider.max - slider.min) + '%');
+    slider.setAttribute('aria-valuetext',value);
+  }
+  document.getElementById('dv').textContent=t('densNames')[di];
+  document.getElementById('di').textContent=`↔ ${D.h*S}mm  ↕ ${D.v*S}mm`;
+
+  const mp  = computeMountPts(wC,hC,D.h,D.v);
+  const pts = mp.pts;
+  const lay = computeLayout(wC,hC,pts);
+  const b   = computeBOM(lay,pts);
+
+  G = {wC,hC,lay,pts,bom:b,xPts:mp.xPts,yPts:mp.yPts};
+
+  renderExclusions(mp.xPts, mp.yPts, D);
+
+  renderManualSummary(b, lay, wC, hC);
+  renderBOM(b, lay);
+
+  const totMod=b.groups.filter(g=>g.role!=='mount').reduce((s,g)=>s+g.n,0);
+  const totBrkt=b.total*2; // each mount position = bracket + dist connector
+  document.getElementById('st1').textContent=totMod+b.connCnt+totBrkt;
+  document.getElementById('st2').textContent=totMod;
+  document.getElementById('st3').textContent=b.connCnt;
+  document.getElementById('st4').textContent=totBrkt;
+  document.getElementById('bracket-count').textContent=b.total;
+  document.getElementById('spacer-count').textContent=b.total;
+  document.getElementById('st5').textContent=pts.length;
+  const area=wC*S*hC*S;
+  document.getElementById('st6').textContent=area>=1e6?(area/1e6).toFixed(2).replace('.',LANG==='pt'?',':'.')+' m\u00b2':Math.round(area/100)+' cm\u00b2';
+
+  redrawView();
+  if(document.getElementById('vcat').classList.contains('on'))   renderCatalog(b,pts,lay);
+  if(document.getElementById('vprogress').classList.contains('on')) renderPrintProgress();
+}
+
+DARK = readSetting('skadis-theme') === 'dark';
+document.documentElement.dataset.theme = DARK ? 'dark' : 'light';
+
+LANG = readSetting('skadis-lang') === 'en' ? 'en' : 'pt';
+
+const _sw = readSetting('skadis-width');
+const _sh = readSetting('skadis-height');
+const _sd = readSetting('skadis-density');
+const INITIAL_VARIANT = readSetting('skadis-variant') || 'mini';
+if (_sw) document.getElementById('ws').value = _sw;
+if (_sh) document.getElementById('hs').value = _sh;
+if (_sd) document.getElementById('dens').value = _sd;
+
+loadExclusions();
+applyI18n();
+setVariant(INITIAL_VARIANT==='mixed'?'mini':INITIAL_VARIANT,{skipGate:true,preserveSetting:INITIAL_VARIANT==='mixed'});
+window.addEventListener('skadis:account-updated',()=>{
+  if(readSetting('skadis-variant')==='mixed'&&VARK==='mini'&&window.SKADISAccount?.isPremium?.()) setVariant('mixed',{skipGate:true});
+  if(VARK==='mixed'&&window.SKADISAccount?.isPremium?.()) renderPrinterProfile();
+});
+setExclMode('off');
+let resizeFrame;
+function queueRedraw() {
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(redrawView);
+}
+if ('ResizeObserver' in window) {
+  const observer = new ResizeObserver(queueRedraw);
+  document.querySelectorAll('.drawing').forEach(view => observer.observe(view));
+}
+window.addEventListener('resize', queueRedraw);
+window.addEventListener('pageshow', event => {
+  if (event.persisted) {
+    LANG = readSetting('skadis-lang') === 'en' ? 'en' : 'pt';
+    applyI18n();
+    updateVariantHint();
+    if(!document.getElementById('printer-fit-panel').hidden) updatePrinterProfile(false);
+    go();
+  }
+});
+</script>
+<script src="assets/tutorial.js"></script>
+</body>
+</html>
